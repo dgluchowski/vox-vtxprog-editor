@@ -46,6 +46,17 @@ import {
   writeVx50,
 } from "@/lib/vx50";
 import { Vx50Panel } from "@/components/vx50-panel";
+import {
+  AdioGtError,
+  adioGtDownloadName,
+  adioGtSlotLabel,
+  blankAdioGtProgram,
+  isAdioGtBank,
+  parseAdioGt,
+  sanitizeAdioGtName,
+  writeAdioGt,
+} from "@/lib/adio-gt";
+import { AdioGtPanel } from "@/components/adio-gt-panel";
 import { cn } from "@/lib/utils";
 import { Knob } from "@/components/knob";
 import { Button } from "@/components/ui/button";
@@ -76,7 +87,17 @@ function emptyVx50Bank(): Bank {
   return { programs: Array.from({ length: 8 }, () => blankVx50Program()) };
 }
 
-type Family = "vtx" | "vx50";
+function emptyAdioGtBank(): Bank {
+  return { programs: Array.from({ length: 8 }, () => blankAdioGtProgram()) };
+}
+
+type Family = "vtx" | "vx50" | "adio-gt";
+
+function slotName(family: Family, index: number): string {
+  if (family === "adio-gt") return adioGtSlotLabel(index);
+  if (family === "vx50") return vx50SlotLabel(index);
+  return slotLabel(index);
+}
 
 function fingerprint(value: Bank): string {
   return JSON.stringify({ headerPad: value.headerPad ?? null, programs: value.programs });
@@ -119,7 +140,7 @@ export function Bench() {
   const futureRef = useRef<Bank[]>([]);
   const savedRef = useRef(fingerprint(bank));
   const lastEditAt = useRef(0);
-  const clipboardRef = useRef<Program | null>(null);
+  const clipboardRef = useRef<{ family: Family; program: Program } | null>(null);
 
   const activeIndex = Math.min(active, bank.programs.length - 1);
   const program = bank.programs[activeIndex];
@@ -131,7 +152,7 @@ export function Bench() {
   const sources = useMemo(
     () =>
       bank.programs.map((item, slot) => ({
-        bankTitle: fileName.replace(/\.(vtxprog|vx50gtvprog)$/i, ""),
+        bankTitle: fileName.replace(/\.(vtxprog|vx50gtvprog|agtprog)$/i, ""),
         slot,
         program: item,
       })),
@@ -276,10 +297,27 @@ export function Bench() {
     );
   }
 
+  function newAdioGtBank() {
+    if (!confirmDiscard()) return;
+    replaceBank(
+      emptyAdioGtBank(),
+      "new-bank.agtprog",
+      "Eight empty Adio GT slots. Edit the channel you want to keep.",
+      "adio-gt",
+    );
+  }
+
   async function onFile(file: File) {
     if (!confirmDiscard()) return;
     try {
       const data = new Uint8Array(await file.arrayBuffer());
+      if (isAdioGtBank(data)) {
+        const parsed = parseAdioGt(data);
+        const count = parsed.programs.length;
+        const noun = count === 1 ? "program" : "programs";
+        replaceBank(parsed, file.name, `Opened ${file.name}. ${count} ${noun}.`, "adio-gt");
+        return;
+      }
       const detected = bankFamily(data);
       if (detected === "vx50") {
         const parsed = parseVx50(data);
@@ -294,7 +332,10 @@ export function Bench() {
       replaceBank(parsed, file.name, `Opened ${file.name}. ${count} ${noun}.`);
     } catch (caught) {
       setError(
-        caught instanceof VtxError || caught instanceof Vx50Error || caught instanceof Error
+        caught instanceof VtxError ||
+        caught instanceof Vx50Error ||
+        caught instanceof AdioGtError ||
+        caught instanceof Error
           ? caught.message
           : "Could not open that file.",
       );
@@ -304,14 +345,24 @@ export function Bench() {
   function download() {
     const current = bankRef.current;
     try {
-      const bytes = familyRef.current === "vx50" ? writeVx50(current) : writeVtx(current);
+      const bytes =
+        familyRef.current === "adio-gt"
+          ? writeAdioGt(current)
+          : familyRef.current === "vx50"
+            ? writeVx50(current)
+            : writeVtx(current);
       const buffer = new ArrayBuffer(bytes.byteLength);
       new Uint8Array(buffer).set(bytes);
       const blob = new Blob([buffer], { type: "application/octet-stream" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = familyRef.current === "vx50" ? vx50DownloadName(fileName) : downloadName(fileName);
+      link.download =
+        familyRef.current === "adio-gt"
+          ? adioGtDownloadName(fileName)
+          : familyRef.current === "vx50"
+            ? vx50DownloadName(fileName)
+            : downloadName(fileName);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -327,23 +378,28 @@ export function Bench() {
   function copySlot() {
     const item = bankRef.current.programs[activeIndex];
     if (!item) return;
-    clipboardRef.current = cloneProgram(item);
+    clipboardRef.current = { family: familyRef.current, program: cloneProgram(item) };
     setHasClipboard(true);
   }
 
   function pasteSlot() {
     const copied = clipboardRef.current;
     if (!copied) return;
-    const expected = familyRef.current === "vx50" ? 14 : 46;
-    if (copied.params.length !== expected) {
+    if (copied.family !== familyRef.current) {
       setError("That copied program belongs to the other amp family.");
       return;
     }
-    update(() => cloneProgram(copied));
+    update(() => cloneProgram(copied.program));
   }
 
   function resetSlot() {
-    update(() => (familyRef.current === "vx50" ? blankVx50Program() : blankProgram()));
+    update(() =>
+      familyRef.current === "adio-gt"
+        ? blankAdioGtProgram()
+        : familyRef.current === "vx50"
+          ? blankVx50Program()
+          : blankProgram(),
+    );
   }
 
   function swapSlots() {
@@ -382,13 +438,23 @@ export function Bench() {
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] tracking-[0.22em] text-[oklch(0.78_0.04_80)] uppercase">
-              {family === "vx50" ? "VOX Tone Room · VX50 GTV" : "VOX Tone Room · VT20X / VT40X / VT100X"}
+              {family === "adio-gt"
+                ? "VOX Tone Room · Adio GT / Adio Air GT"
+                : family === "vx50"
+                  ? "VOX Tone Room · VX50 GTV"
+                  : "VOX Tone Room · VT20X / VT40X / VT100X"}
             </p>
             <h1 className="font-heading text-4xl text-[oklch(0.95_0.02_90)] sm:text-5xl">
               Vtx Bench
             </h1>
             <p className="mt-1 max-w-xl text-sm text-[oklch(0.82_0.02_85)]">
-              {family === "vx50" ? (
+              {family === "adio-gt" ? (
+                <>
+                  Edit one Adio GT or Adio Air GT program and save a
+                  <span className="font-mono"> .agtprog </span>
+                  Tone Room can open.
+                </>
+              ) : family === "vx50" ? (
                 <>
                   Edit one VX50 GTV program and save a
                   <span className="font-mono"> .vx50gtvprog </span>
@@ -419,6 +485,9 @@ export function Bench() {
             <Button variant="secondary" size="sm" onClick={newVx50Bank}>
               New VX50 bank
             </Button>
+            <Button variant="secondary" size="sm" onClick={newAdioGtBank}>
+              New Adio GT bank
+            </Button>
             <Button size="sm" onClick={download}>
               Download bank
             </Button>
@@ -426,7 +495,7 @@ export function Bench() {
             <input
               ref={fileRef}
               type="file"
-              accept=".vtxprog,.vx50gtvprog,application/octet-stream,*/*"
+              accept=".vtxprog,.vx50gtvprog,.agtprog,application/octet-stream,*/*"
               className="hidden"
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -446,11 +515,11 @@ export function Bench() {
         {bank.programs.length !== 8 ? (
           <p className="rounded-lg border border-[oklch(0.72_0.12_75)] bg-black/25 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
             This bank has {bank.programs.length} {bank.programs.length === 1 ? "program" : "programs"}. The
-            amp’s user bank is 8 programs, {family === "vx50" ? "A1 through B4" : "A-1 through B-4"}.
+            amp’s user bank is 8 programs, {family === "vtx" ? "A-1 through B-4" : "A1 through B4"}.
           </p>
         ) : null}
 
-          <div className={family === "vx50" ? "grid gap-6" : "grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]"}>
+          <div className={family === "vtx" ? "grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]" : "grid gap-6"}>
             {family === "vtx" ? (
             <aside className="order-2 flex flex-col gap-4 rounded-2xl bg-card p-4 text-card-foreground shadow-lg lg:order-1">
               <div className="space-y-2">
@@ -515,7 +584,7 @@ export function Bench() {
                     }`}
                   >
                     <span className="block text-[10px] tracking-[0.14em] uppercase opacity-70">
-                      {family === "vx50" ? vx50SlotLabel(index) : slotLabel(index)}
+                      {slotName(family, index)}
                     </span>
                     <span className="block truncate text-sm">{item.name || "Empty"}</span>
                   </button>
@@ -535,16 +604,18 @@ export function Bench() {
                           (item) => ({
                             ...item,
                             name:
-                              family === "vx50"
-                                ? sanitizeVx50Name(event.target.value)
-                                : sanitizeProgramName(event.target.value),
+                              family === "adio-gt"
+                                ? sanitizeAdioGtName(event.target.value)
+                                : family === "vx50"
+                                  ? sanitizeVx50Name(event.target.value)
+                                  : sanitizeProgramName(event.target.value),
                           }),
                           true,
                         )
                       }
                     />
                     <p className="text-xs text-muted-foreground">
-                      {program.name.length}/16 characters · {family === "vx50" ? vx50SlotLabel(activeIndex) : slotLabel(activeIndex)} · {fileName}
+                      {program.name.length}/16 characters · {slotName(family, activeIndex)} · {fileName}
                       {dirty ? " · Unsaved changes" : ""}
                     </p>
                   </div>
@@ -570,7 +641,7 @@ export function Bench() {
                         {bank.programs.map((_, index) =>
                           index === activeIndex ? null : (
                             <option key={index} value={index}>
-                              {family === "vx50" ? vx50SlotLabel(index) : slotLabel(index)}
+                              {slotName(family, index)}
                             </option>
                           ),
                         )}
@@ -581,7 +652,14 @@ export function Bench() {
                     </Button>
                   </div>
                 </div>
-                {family === "vx50" ? (
+                {family === "adio-gt" ? (
+                  <div className="mt-4">
+                    <AdioGtPanel
+                      program={program}
+                      onProgram={(next, coalesce) => update(() => next, coalesce)}
+                    />
+                  </div>
+                ) : family === "vx50" ? (
                   <div className="mt-4">
                     <Vx50Panel
                       program={program}
@@ -930,6 +1008,50 @@ function EffectBlock({
 }
 
 function HelpDialog({ family }: { family: Family }) {
+  if (family === "adio-gt") {
+    return (
+      <Dialog>
+        <DialogTrigger
+          render={<Button variant="secondary" size="sm" />}
+        >
+          How the file works
+        </DialogTrigger>
+        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>What a .agtprog file is</DialogTitle>
+            <DialogDescription>
+              A Tone Room bank for the Adio GT and Adio Air GT.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm text-muted-foreground">
+            <p>
+              The file starts with the text AGTPROG1000, then a run of 62-byte programs.
+              Sixteen bytes are the name. The next 46 are noise reduction, the effect
+              enables, the amp model, the amp knobs, FX1, and FX2. Eight programs fill
+              the amp: A1 through B4. A file can carry extra slots. Adio GT and Adio Air
+              GT use this same file.
+            </p>
+            <p>
+              Loading the file in Tone Room replaces programs on the amp. Save your current
+              bank from Tone Room before you send one of these over.
+            </p>
+            <p>
+              A 0–10 knob stores that position times ten. Amp models run from Deluxe CL
+              Vibrato through Texas Lead and Acoustic Simulator. FLAT stores 38. Changing
+              the model here writes the amp id. Tone Room also loads that model’s preset
+              name, knobs, and effects.
+            </p>
+            <p>
+              FX1 types start at 3: CE Chorus through Harmonic Trem. Speed is one byte,
+              0–100, and Tone Room shows a nonlinear Hz value. FX2 is Tape, Analog Delay,
+              Wide Delay, Cross Delay, Room, Hall, Spring, or Plate. Time is little-endian
+              milliseconds. Delay reached 30 ms and 1000 ms. Hall reached 320 ms and 2500 ms.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
   if (family === "vx50") {
     return (
       <Dialog>

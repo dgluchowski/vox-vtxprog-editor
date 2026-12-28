@@ -1,0 +1,104 @@
+# `.agtprog` format
+
+Scope: Tone Room banks for the Adio GT and Adio Air GT. Both devices use the same `.agtprog` extension and the same `AGTPROG1000 ` header. A blank Adio GT save and a blank Adio Air GT save were byte-identical. The VT20X, VT40X, and VT100X `.vtxprog` map is unchanged and is documented in [format.md](format.md). The VX50 GTV bank is in [vx50gtv.md](vx50gtv.md).
+
+Each assignment comes from a Tone Room 1.4.0 save that moved one control. The amp was not connected. Knob names are the Tone Room labels.
+
+## File layout
+
+| Region | Size | Contents |
+| --- | ---: | --- |
+| Header | 32 bytes | ASCII `AGTPROG1000 ` (12 bytes, including the trailing space), then a 20-byte pad. The editor keeps that pad and writes it back. A bank with no pad stores zeros. |
+| Program | 62 bytes | 16-byte name, then 46 parameter bytes |
+| Rest of file | 62 × N | Programs back to back. N is `(file length − 32) / 62` |
+
+The name is space-padded. On load, trailing spaces and null bytes are stripped and embedded null bytes are removed. The editor keeps characters in the printable ASCII range and stores at most 16 of them. The amp’s user bank is eight programs, A1 through B4. A file can carry more, and the editor keeps them.
+
+An eight-program bank is 528 bytes.
+
+Parameter indexes below are into the 46-byte block.
+
+## Scales
+
+A 0–10 knob is stored times ten, so 5.0 is 50 and 10.0 is 100. Noise reduction is 0 for off and 1 through 4 for the four NR steps. Switches store 0 or 1. Amp and effect types are ids.
+
+FX1 speed is one byte, 0 through 100. Tone Room shows a nonlinear Hz value: 0 is 0.100 Hz, 25 is 0.30 Hz, 50 is 1.00 Hz, 75 is 3.0 Hz, and 100 is 10.0 Hz.
+
+Delay and reverb time is an unsigned little-endian millisecond count. 30 ms is 30 and 0. 320 ms is 64 and 1. 1000 ms is 232 and 3. 1200 ms is 176 and 4. 2500 ms is 196 and 9.
+
+Delay time reached 30 ms and 1000 ms. Room time reached 195 ms and 1200 ms. Hall time reached 320 ms and 2500 ms. Spring time reached 460 ms and 2000 ms. Plate time reached 250 ms and 2000 ms. Reverb pre-delay is a raw millisecond count and reached 0 and 70.
+
+## Amp model (parameter 2)
+
+| Id | Model |
+| ---: | --- |
+| 0 | Deluxe CL Vibrato |
+| 1 | Deluxe CL Normal |
+| 2 | Tweed 4x10 Bright |
+| 3 | Tweed 4x10 Normal |
+| 4 | Boutique CL |
+| 5 | Boutique OD |
+| 6 | VOX AC30 |
+| 7 | VOX AC30TB |
+| 8 | Brit 1959 Treble |
+| 9 | Brit 1959 Normal |
+| 10 | Brit 800 |
+| 11 | Brit VM |
+| 12 | SL-OD |
+| 13 | Double Rec |
+| 14 | Cali Elation |
+| 15 | Erupt III CH2 |
+| 16 | Erupt III CH3 |
+| 17 | Boutique Metal |
+| 18 | Brit Verb |
+| 19 | Original Clean |
+| 20 | Texas Lead |
+| 21 | Acoustic Simulator |
+| 38 | FLAT |
+
+Selecting a model in Tone Room also loads that model’s preset name, knobs, and effects. The editor writes the amp id and leaves the other bytes as they are. Acoustic Simulator labels parameter 8 Body. FLAT hides tone and resonance; selecting FLAT showed those knobs at 0.0 and left the stored bytes as they were.
+
+## Parameters
+
+| Parameter | Control |
+| --- | --- |
+| 0 | Noise reduction. 0 off, 1 through 4 |
+| 1 | Effect enable. 0 both off, 2 FX1 on, 4 FX2 on, 6 both on |
+| 2 | Amp model |
+| 3 | Gain |
+| 4 | Treble |
+| 5 | Middle |
+| 6 | Bass |
+| 7 | Volume |
+| 8 | Tone, presence, or body |
+| 9 | Resonance |
+| 10 | Bright cap |
+| 11 | Low cut |
+| 12 | Mid boost |
+| 15 | FX1 type. 3 CE Chorus, 4 Stereo Chorus, 5 Black Flanger, 6 Stereo Flanger, 7 Org Phaser 1, 8 Org Phaser 2, 9 Small Phase, 10 Duo Phase Free, 11 Duo Phase Sync, 12 Twin Trem, 13 Harmonic Trem |
+| 16 | FX1 speed, 0–100 |
+| 17 | FX1 depth |
+| 18 | Chorus mix, flanger/phaser/duo resonance, Small Phase resonance 0 or 50, Twin Trem duty |
+| 19 | Flanger/phaser manual, Duo Phase Free serial/parallel, Twin Trem spread |
+| 20 | Duo Phase Free R speed, Duo Phase Sync spread |
+| 23 | FX2 type. 0 Tape, 1 Analog Delay, 2 Wide Delay, 3 Cross Delay, 4 Room, 5 Hall, 6 Spring, 7 Plate |
+| 24–25 | FX2 time, little-endian milliseconds |
+| 26 | Delay feedback. Reverb saves left this byte as it was |
+| 27 | Delay or reverb mix |
+| 28 | Delay high damp, stored times ten. Reverb pre-delay, raw milliseconds |
+| 29 | Delay mod speed. Reverb high damp |
+| 30 | Delay mod depth. Reverb low damp |
+
+Selecting an FX type writes the type byte and leaves the enable bit as it was. Changing the FX2 type in the editor clamps time into the selected type’s range.
+
+## Blank program
+
+With no amp connected, Tone Room’s empty user slot is VOX AC30TB, gain through bass and volume at 5.0, tone 5.5, resonance 9.0, bright cap on, noise reduction off, and both effects off. FX1 stays Stereo Chorus and FX2 stays Analog Delay at 320 ms:
+
+`0, 0, 7, 50, 50, 50, 50, 50, 55, 90, 1, 0, 0, 0, 0, 4, 25, 90, 50, 0, 0, 0, 0, 1, 64, 1, 59, 50, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0`
+
+The name field is spaces.
+
+## Unassigned
+
+Parameters 13, 14, 21, 22, and 31–45 stayed 0 in the saves. The 20 header bytes after the magic are an unassigned pad; the files examined store zeros there. The magic itself is the constant above, not a control. WIDE, USB routing, and audio EQ are amp-global controls and did not change a saved program.
