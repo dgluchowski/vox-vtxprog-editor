@@ -281,9 +281,10 @@ function ascii(bytes: Uint8Array): string {
   return text;
 }
 
-export function bankFamily(data: Uint8Array): "vtx" | "vx50" | null {
+export function bankFamily(data: Uint8Array): "vtx" | "vx50" | "vx2" | null {
   const text = ascii(data.subarray(0, 12));
   if (text === "VTXPROG1000 ") return "vtx";
   if (text === VX50_MAGIC) return "vx50";
+  if (text === "VX2PROG1000 ") return "vx2";
   return null;
 }
