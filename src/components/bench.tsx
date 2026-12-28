@@ -45,7 +45,17 @@ import {
   vx50SlotLabel,
   writeVx50,
 } from "@/lib/vx50";
+import {
+  Vx2Error,
+  blankVx2Program,
+  parseVx2,
+  sanitizeVx2Name,
+  vx2DownloadName,
+  vx2SlotLabel,
+  writeVx2,
+} from "@/lib/vx2";
 import { Vx50Panel } from "@/components/vx50-panel";
+import { Vx2Panel } from "@/components/vx2-panel";
 import { cn } from "@/lib/utils";
 import { Knob } from "@/components/knob";
 import { Button } from "@/components/ui/button";
@@ -76,7 +86,25 @@ function emptyVx50Bank(): Bank {
   return { programs: Array.from({ length: 8 }, () => blankVx50Program()) };
 }
 
-type Family = "vtx" | "vx50";
+function emptyVx2Bank(): Bank {
+  return { programs: Array.from({ length: 8 }, () => blankVx2Program()) };
+}
+
+type Family = "vtx" | "vx50" | "vx2";
+
+function compactFamily(family: Family): boolean {
+  return family === "vx50" || family === "vx2";
+}
+
+function familySlotLabel(family: Family, index: number): string {
+  if (family === "vx2") return vx2SlotLabel(index);
+  if (family === "vx50") return vx50SlotLabel(index);
+  return slotLabel(index);
+}
+
+function familyParamCount(family: Family): number {
+  return family === "vtx" ? 46 : 14;
+}
 
 function fingerprint(value: Bank): string {
   return JSON.stringify({ headerPad: value.headerPad ?? null, programs: value.programs });
@@ -120,6 +148,7 @@ export function Bench() {
   const savedRef = useRef(fingerprint(bank));
   const lastEditAt = useRef(0);
   const clipboardRef = useRef<Program | null>(null);
+  const clipboardFamilyRef = useRef<Family | null>(null);
 
   const activeIndex = Math.min(active, bank.programs.length - 1);
   const program = bank.programs[activeIndex];
@@ -131,7 +160,7 @@ export function Bench() {
   const sources = useMemo(
     () =>
       bank.programs.map((item, slot) => ({
-        bankTitle: fileName.replace(/\.(vtxprog|vx50gtvprog)$/i, ""),
+        bankTitle: fileName.replace(/\.(vtxprog|vx50gtvprog|vx2prog)$/i, ""),
         slot,
         program: item,
       })),
@@ -276,11 +305,28 @@ export function Bench() {
     );
   }
 
+  function newVx2Bank() {
+    if (!confirmDiscard()) return;
+    replaceBank(
+      emptyVx2Bank(),
+      "new-bank.vx2prog",
+      "Eight empty VX II slots. Edit the channel you want to keep.",
+      "vx2",
+    );
+  }
+
   async function onFile(file: File) {
     if (!confirmDiscard()) return;
     try {
       const data = new Uint8Array(await file.arrayBuffer());
       const detected = bankFamily(data);
+      if (detected === "vx2") {
+        const parsed = parseVx2(data);
+        const count = parsed.programs.length;
+        const noun = count === 1 ? "program" : "programs";
+        replaceBank(parsed, file.name, `Opened ${file.name}. ${count} ${noun}.`, "vx2");
+        return;
+      }
       if (detected === "vx50") {
         const parsed = parseVx50(data);
         const count = parsed.programs.length;
@@ -294,7 +340,10 @@ export function Bench() {
       replaceBank(parsed, file.name, `Opened ${file.name}. ${count} ${noun}.`);
     } catch (caught) {
       setError(
-        caught instanceof VtxError || caught instanceof Vx50Error || caught instanceof Error
+        caught instanceof VtxError ||
+        caught instanceof Vx50Error ||
+        caught instanceof Vx2Error ||
+        caught instanceof Error
           ? caught.message
           : "Could not open that file.",
       );
@@ -304,14 +353,24 @@ export function Bench() {
   function download() {
     const current = bankRef.current;
     try {
-      const bytes = familyRef.current === "vx50" ? writeVx50(current) : writeVtx(current);
+      const bytes =
+        familyRef.current === "vx2"
+          ? writeVx2(current)
+          : familyRef.current === "vx50"
+            ? writeVx50(current)
+            : writeVtx(current);
       const buffer = new ArrayBuffer(bytes.byteLength);
       new Uint8Array(buffer).set(bytes);
       const blob = new Blob([buffer], { type: "application/octet-stream" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = familyRef.current === "vx50" ? vx50DownloadName(fileName) : downloadName(fileName);
+      link.download =
+        familyRef.current === "vx2"
+          ? vx2DownloadName(fileName)
+          : familyRef.current === "vx50"
+            ? vx50DownloadName(fileName)
+            : downloadName(fileName);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -328,14 +387,15 @@ export function Bench() {
     const item = bankRef.current.programs[activeIndex];
     if (!item) return;
     clipboardRef.current = cloneProgram(item);
+    clipboardFamilyRef.current = familyRef.current;
     setHasClipboard(true);
   }
 
   function pasteSlot() {
     const copied = clipboardRef.current;
     if (!copied) return;
-    const expected = familyRef.current === "vx50" ? 14 : 46;
-    if (copied.params.length !== expected) {
+    const expected = familyParamCount(familyRef.current);
+    if (copied.params.length !== expected || clipboardFamilyRef.current !== familyRef.current) {
       setError("That copied program belongs to the other amp family.");
       return;
     }
@@ -343,7 +403,13 @@ export function Bench() {
   }
 
   function resetSlot() {
-    update(() => (familyRef.current === "vx50" ? blankVx50Program() : blankProgram()));
+    update(() =>
+      familyRef.current === "vx2"
+        ? blankVx2Program()
+        : familyRef.current === "vx50"
+          ? blankVx50Program()
+          : blankProgram(),
+    );
   }
 
   function swapSlots() {
@@ -382,13 +448,23 @@ export function Bench() {
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] tracking-[0.22em] text-[oklch(0.78_0.04_80)] uppercase">
-              {family === "vx50" ? "VOX Tone Room · VX50 GTV" : "VOX Tone Room · VT20X / VT40X / VT100X"}
+              {family === "vx2"
+                ? "VOX Tone Room · VX II"
+                : family === "vx50"
+                  ? "VOX Tone Room · VX50 GTV"
+                  : "VOX Tone Room · VT20X / VT40X / VT100X"}
             </p>
             <h1 className="font-heading text-4xl text-[oklch(0.95_0.02_90)] sm:text-5xl">
               Vtx Bench
             </h1>
             <p className="mt-1 max-w-xl text-sm text-[oklch(0.82_0.02_85)]">
-              {family === "vx50" ? (
+              {family === "vx2" ? (
+                <>
+                  Edit one VX II program and save a
+                  <span className="font-mono"> .vx2prog </span>
+                  Tone Room can open.
+                </>
+              ) : family === "vx50" ? (
                 <>
                   Edit one VX50 GTV program and save a
                   <span className="font-mono"> .vx50gtvprog </span>
@@ -419,6 +495,9 @@ export function Bench() {
             <Button variant="secondary" size="sm" onClick={newVx50Bank}>
               New VX50 bank
             </Button>
+            <Button variant="secondary" size="sm" onClick={newVx2Bank}>
+              New VX II bank
+            </Button>
             <Button size="sm" onClick={download}>
               Download bank
             </Button>
@@ -426,7 +505,7 @@ export function Bench() {
             <input
               ref={fileRef}
               type="file"
-              accept=".vtxprog,.vx50gtvprog,application/octet-stream,*/*"
+              accept=".vtxprog,.vx50gtvprog,.vx2prog,application/octet-stream,*/*"
               className="hidden"
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -446,11 +525,11 @@ export function Bench() {
         {bank.programs.length !== 8 ? (
           <p className="rounded-lg border border-[oklch(0.72_0.12_75)] bg-black/25 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
             This bank has {bank.programs.length} {bank.programs.length === 1 ? "program" : "programs"}. The
-            amp’s user bank is 8 programs, {family === "vx50" ? "A1 through B4" : "A-1 through B-4"}.
+            amp’s user bank is 8 programs, {compactFamily(family) ? "A1 through B4" : "A-1 through B-4"}.
           </p>
         ) : null}
 
-          <div className={family === "vx50" ? "grid gap-6" : "grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]"}>
+          <div className={compactFamily(family) ? "grid gap-6" : "grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]"}>
             {family === "vtx" ? (
             <aside className="order-2 flex flex-col gap-4 rounded-2xl bg-card p-4 text-card-foreground shadow-lg lg:order-1">
               <div className="space-y-2">
@@ -515,7 +594,7 @@ export function Bench() {
                     }`}
                   >
                     <span className="block text-[10px] tracking-[0.14em] uppercase opacity-70">
-                      {family === "vx50" ? vx50SlotLabel(index) : slotLabel(index)}
+                      {familySlotLabel(family, index)}
                     </span>
                     <span className="block truncate text-sm">{item.name || "Empty"}</span>
                   </button>
@@ -535,16 +614,18 @@ export function Bench() {
                           (item) => ({
                             ...item,
                             name:
-                              family === "vx50"
-                                ? sanitizeVx50Name(event.target.value)
-                                : sanitizeProgramName(event.target.value),
+                              family === "vx2"
+                                ? sanitizeVx2Name(event.target.value)
+                                : family === "vx50"
+                                  ? sanitizeVx50Name(event.target.value)
+                                  : sanitizeProgramName(event.target.value),
                           }),
                           true,
                         )
                       }
                     />
                     <p className="text-xs text-muted-foreground">
-                      {program.name.length}/16 characters · {family === "vx50" ? vx50SlotLabel(activeIndex) : slotLabel(activeIndex)} · {fileName}
+                      {program.name.length}/16 characters · {familySlotLabel(family, activeIndex)} · {fileName}
                       {dirty ? " · Unsaved changes" : ""}
                     </p>
                   </div>
@@ -570,7 +651,7 @@ export function Bench() {
                         {bank.programs.map((_, index) =>
                           index === activeIndex ? null : (
                             <option key={index} value={index}>
-                              {family === "vx50" ? vx50SlotLabel(index) : slotLabel(index)}
+                              {familySlotLabel(family, index)}
                             </option>
                           ),
                         )}
@@ -581,7 +662,14 @@ export function Bench() {
                     </Button>
                   </div>
                 </div>
-                {family === "vx50" ? (
+                {family === "vx2" ? (
+                  <div className="mt-4">
+                    <Vx2Panel
+                      program={program}
+                      onProgram={(next, coalesce) => update(() => next, coalesce)}
+                    />
+                  </div>
+                ) : family === "vx50" ? (
                   <div className="mt-4">
                     <Vx50Panel
                       program={program}
@@ -930,6 +1018,49 @@ function EffectBlock({
 }
 
 function HelpDialog({ family }: { family: Family }) {
+  if (family === "vx2") {
+    return (
+      <Dialog>
+        <DialogTrigger
+          render={<Button variant="secondary" size="sm" />}
+        >
+          How the file works
+        </DialogTrigger>
+        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>What a .vx2prog file is</DialogTitle>
+            <DialogDescription>
+              A Tone Room bank for the VX II.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm text-muted-foreground">
+            <p>
+              The file starts with the text VX2PROG1000, then a run of 30-byte programs.
+              Sixteen bytes are the name. The next 14 are noise reduction, volume, the amp
+              model, gain, treble, middle, bass, modulation, and delay or reverb. Eight
+              programs fill the amp: A1 through B4. A file can carry extra slots.
+            </p>
+            <p>
+              Loading the file in Tone Room replaces programs on the amp. Save your current
+              bank from Tone Room before you send one of these over.
+            </p>
+            <p>
+              A 0–10 knob stores that position times ten. Amp models are Deluxe CL,
+              Tweed 4x10, Boutique CL, Boutique OD, VOX AC30, VOX AC30TB, Brit 1959, Brit 800,
+              Brit VM, SL-OD, and Double Rec. Changing the model here writes the amp id. Tone
+              Room also loads that model’s preset name, knobs, and effects.
+            </p>
+            <p>
+              Modulation is Chorus, Flanger, Org Phase, or Twin Trem. Speed is stored as
+              little-endian millihertz. Delay and reverb are A.Delay, Tape Echo, Spring, or
+              Hall. Mix is the 0–10 knob. Time is little-endian milliseconds. Spring time
+              reached 40 ms and 1110 ms.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
   if (family === "vx50") {
     return (
       <Dialog>
