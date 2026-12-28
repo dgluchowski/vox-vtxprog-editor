@@ -1,6 +1,6 @@
 # `.vtxprog` format
 
-Scope: Tone Room banks for the VT20X, VT40X, and VT100X. The VX50 GTV bank is in [vx50gtv.md](vx50gtv.md). The VX II bank is in [vx2.md](vx2.md). The Cambridge50 bank is in [cambridge50.md](cambridge50.md). The Adio GT and Adio Air GT bank is in [adio-gt.md](adio-gt.md). The other amp families are future work. The editor writes this map. Knob names are the Tone Room labels from the single-variable saves.
+Scope: Tone Room banks for the VT20X, VT40X, and VT100X. The VX50 GTV bank is in [vx50gtv.md](vx50gtv.md). The VX II bank is in [vx2.md](vx2.md). The Cambridge50 bank is in [cambridge50.md](cambridge50.md). The Adio GT and Adio Air GT bank is in [adio-gt.md](adio-gt.md). The Adio BS and Adio Air BS bank is in [adio-bs.md](adio-bs.md). The editor writes this map. Knob names are the Tone Room labels from the single-variable saves.
 
 ## File layout
 

@@ -1,7 +1,7 @@
 {
   "name": "vtx-bench",
   "version": "0.1.0",
-  "description": "Edit VOX Tone Room .vtxprog, .vx50gtvprog, .vx2prog, .cam50prog, and .agtprog banks.",
+  "description": "Edit VOX Tone Room .vtxprog, .vx50gtvprog, .vx2prog, .cam50prog, .agtprog, and .absprog banks.",
   "private": true,
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 4178",
@@ -10,7 +10,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "npm run check",
-    "check": "tsx scripts/check-vtx.ts && tsx scripts/check-vx50.ts && tsx scripts/check-vx2.ts && tsx scripts/check-cambridge50.ts && tsx scripts/check-adio-gt.ts"
+    "check": "tsx scripts/check-vtx.ts && tsx scripts/check-vx50.ts && tsx scripts/check-vx2.ts && tsx scripts/check-cambridge50.ts && tsx scripts/check-adio-gt.ts && tsx scripts/check-adio-bs.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
