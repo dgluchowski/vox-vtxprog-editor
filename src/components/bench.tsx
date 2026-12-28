@@ -35,6 +35,60 @@ import {
   type Bank,
   type Program,
 } from "@/lib/vtx";
+import {
+  Vx50Error,
+  bankFamily,
+  blankVx50Program,
+  parseVx50,
+  sanitizeVx50Name,
+  vx50DownloadName,
+  vx50SlotLabel,
+  writeVx50,
+} from "@/lib/vx50";
+import {
+  Vx2Error,
+  blankVx2Program,
+  parseVx2,
+  sanitizeVx2Name,
+  vx2DownloadName,
+  vx2SlotLabel,
+  writeVx2,
+} from "@/lib/vx2";
+import {
+  Cambridge50Error,
+  blankCambridge50Program,
+  cambridge50DownloadName,
+  cambridge50SlotLabel,
+  isCambridge50Bank,
+  parseCambridge50,
+  sanitizeCambridge50Name,
+  writeCambridge50,
+} from "@/lib/cambridge50";
+import {
+  AdioGtError,
+  adioGtDownloadName,
+  adioGtSlotLabel,
+  blankAdioGtProgram,
+  isAdioGtBank,
+  parseAdioGt,
+  sanitizeAdioGtName,
+  writeAdioGt,
+} from "@/lib/adio-gt";
+import {
+  AdioBsError,
+  adioBsDownloadName,
+  adioBsSlotLabel,
+  blankAdioBsProgram,
+  isAdioBsBank,
+  parseAdioBs,
+  sanitizeAdioBsName,
+  writeAdioBs,
+} from "@/lib/adio-bs";
+import { Vx50Panel } from "@/components/vx50-panel";
+import { Vx2Panel } from "@/components/vx2-panel";
+import { Cambridge50Panel } from "@/components/cambridge50-panel";
+import { AdioGtPanel } from "@/components/adio-gt-panel";
+import { AdioBsPanel } from "@/components/adio-bs-panel";
 import { cn } from "@/lib/utils";
 import { Knob } from "@/components/knob";
 import { Button } from "@/components/ui/button";
@@ -61,6 +115,54 @@ function emptyBank(): Bank {
   return { programs: Array.from({ length: 8 }, () => blankProgram()) };
 }
 
+function emptyVx50Bank(): Bank {
+  return { programs: Array.from({ length: 8 }, () => blankVx50Program()) };
+}
+
+function emptyVx2Bank(): Bank {
+  return { programs: Array.from({ length: 8 }, () => blankVx2Program()) };
+}
+
+function emptyCambridge50Bank(): Bank {
+  return { programs: Array.from({ length: 8 }, () => blankCambridge50Program()) };
+}
+
+function emptyAdioGtBank(): Bank {
+  return { programs: Array.from({ length: 8 }, () => blankAdioGtProgram()) };
+}
+
+function emptyAdioBsBank(): Bank {
+  return { programs: Array.from({ length: 8 }, () => blankAdioBsProgram()) };
+}
+
+type Family = "vtx" | "vx50" | "vx2" | "cambridge50" | "adio-gt" | "adio-bs";
+
+const NEW_BANKS: { id: Family; label: string }[] = [
+  { id: "vtx", label: "VT" },
+  { id: "vx50", label: "VX50 GTV" },
+  { id: "vx2", label: "VX II" },
+  { id: "cambridge50", label: "Cambridge50" },
+  { id: "adio-gt", label: "Adio GT" },
+  { id: "adio-bs", label: "Adio BS" },
+];
+
+function compactFamily(family: Family): boolean {
+  return family !== "vtx";
+}
+
+function familySlotLabel(family: Family, index: number): string {
+  if (family === "adio-bs") return adioBsSlotLabel(index);
+  if (family === "adio-gt") return adioGtSlotLabel(index);
+  if (family === "cambridge50") return cambridge50SlotLabel(index);
+  if (family === "vx2") return vx2SlotLabel(index);
+  if (family === "vx50") return vx50SlotLabel(index);
+  return slotLabel(index);
+}
+
+function familyParamCount(family: Family): number {
+  return family === "vtx" || family === "adio-gt" || family === "adio-bs" ? 46 : 14;
+}
+
 function fingerprint(value: Bank): string {
   return JSON.stringify({ headerPad: value.headerPad ?? null, programs: value.programs });
 }
@@ -81,6 +183,7 @@ function inSameGesture(lastEditAt: { current: number }, pastLength: number, coal
 
 export function Bench() {
   const [bank, setBank] = useState<Bank>(emptyBank);
+  const [family, setFamily] = useState<Family>("vtx");
   const [active, setActive] = useState(0);
   const [fileName, setFileName] = useState("new-bank.vtxprog");
   const [prompt, setPrompt] = useState(SUGGESTIONS[0].prompt);
@@ -96,11 +199,13 @@ export function Bench() {
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const bankRef = useRef(bank);
+  const familyRef = useRef<Family>(family);
   const pastRef = useRef<Bank[]>([]);
   const futureRef = useRef<Bank[]>([]);
   const savedRef = useRef(fingerprint(bank));
   const lastEditAt = useRef(0);
   const clipboardRef = useRef<Program | null>(null);
+  const clipboardFamilyRef = useRef<Family | null>(null);
 
   const activeIndex = Math.min(active, bank.programs.length - 1);
   const program = bank.programs[activeIndex];
@@ -112,7 +217,7 @@ export function Bench() {
   const sources = useMemo(
     () =>
       bank.programs.map((item, slot) => ({
-        bankTitle: fileName.replace(/\.vtxprog$/i, ""),
+        bankTitle: fileName.replace(/\.(vtxprog|vx50gtvprog|vx2prog|cam50prog|agtprog|absprog)$/i, ""),
         slot,
         program: item,
       })),
@@ -205,13 +310,15 @@ export function Bench() {
     return window.confirm("Discard unsaved changes to this bank?");
   }
 
-  function replaceBank(next: Bank, name: string, note: string) {
+  function replaceBank(next: Bank, name: string, note: string, nextFamily: Family = "vtx") {
     pastRef.current = [];
     futureRef.current = [];
     lastEditAt.current = 0;
     bankRef.current = next;
+    familyRef.current = nextFamily;
     savedRef.current = fingerprint(next);
     setBank(next);
+    setFamily(nextFamily);
     setActive(0);
     setFileName(name);
     setNotes([note]);
@@ -245,29 +352,157 @@ export function Bench() {
     replaceBank(emptyBank(), "new-bank.vtxprog", "Eight empty slots. Write a tone into the channel you want to keep.");
   }
 
+  function newVx50Bank() {
+    if (!confirmDiscard()) return;
+    replaceBank(
+      emptyVx50Bank(),
+      "new-bank.vx50gtvprog",
+      "Eight empty VX50 GTV slots. Edit the channel you want to keep.",
+      "vx50",
+    );
+  }
+
+  function newVx2Bank() {
+    if (!confirmDiscard()) return;
+    replaceBank(
+      emptyVx2Bank(),
+      "new-bank.vx2prog",
+      "Eight empty VX II slots. Edit the channel you want to keep.",
+      "vx2",
+    );
+  }
+
+  function newCambridge50Bank() {
+    if (!confirmDiscard()) return;
+    replaceBank(
+      emptyCambridge50Bank(),
+      "new-bank.cam50prog",
+      "Eight empty Cambridge50 slots. Edit the channel you want to keep.",
+      "cambridge50",
+    );
+  }
+
+  function newAdioGtBank() {
+    if (!confirmDiscard()) return;
+    replaceBank(
+      emptyAdioGtBank(),
+      "new-bank.agtprog",
+      "Eight empty Adio GT slots. Edit the channel you want to keep.",
+      "adio-gt",
+    );
+  }
+
+  function newAdioBsBank() {
+    if (!confirmDiscard()) return;
+    replaceBank(
+      emptyAdioBsBank(),
+      "new-bank.absprog",
+      "Eight empty Adio BS slots. Edit the channel you want to keep.",
+      "adio-bs",
+    );
+  }
+
+  function newFamilyBank(next: Family) {
+    if (next === "vx50") newVx50Bank();
+    else if (next === "vx2") newVx2Bank();
+    else if (next === "cambridge50") newCambridge50Bank();
+    else if (next === "adio-gt") newAdioGtBank();
+    else if (next === "adio-bs") newAdioBsBank();
+    else newBank();
+  }
+
   async function onFile(file: File) {
     if (!confirmDiscard()) return;
     try {
-      const parsed = parseVtx(new Uint8Array(await file.arrayBuffer()));
+      const data = new Uint8Array(await file.arrayBuffer());
+      if (isAdioBsBank(data)) {
+        const parsed = parseAdioBs(data);
+        const count = parsed.programs.length;
+        const noun = count === 1 ? "program" : "programs";
+        replaceBank(parsed, file.name, `Opened ${file.name}. ${count} ${noun}.`, "adio-bs");
+        return;
+      }
+      if (isAdioGtBank(data)) {
+        const parsed = parseAdioGt(data);
+        const count = parsed.programs.length;
+        const noun = count === 1 ? "program" : "programs";
+        replaceBank(parsed, file.name, `Opened ${file.name}. ${count} ${noun}.`, "adio-gt");
+        return;
+      }
+      if (isCambridge50Bank(data)) {
+        const parsed = parseCambridge50(data);
+        const count = parsed.programs.length;
+        const noun = count === 1 ? "program" : "programs";
+        replaceBank(parsed, file.name, `Opened ${file.name}. ${count} ${noun}.`, "cambridge50");
+        return;
+      }
+      const detected = bankFamily(data);
+      if (detected === "vx2") {
+        const parsed = parseVx2(data);
+        const count = parsed.programs.length;
+        const noun = count === 1 ? "program" : "programs";
+        replaceBank(parsed, file.name, `Opened ${file.name}. ${count} ${noun}.`, "vx2");
+        return;
+      }
+      if (detected === "vx50") {
+        const parsed = parseVx50(data);
+        const count = parsed.programs.length;
+        const noun = count === 1 ? "program" : "programs";
+        replaceBank(parsed, file.name, `Opened ${file.name}. ${count} ${noun}.`, "vx50");
+        return;
+      }
+      const parsed = parseVtx(data);
       const count = parsed.programs.length;
       const noun = count === 1 ? "program" : "programs";
       replaceBank(parsed, file.name, `Opened ${file.name}. ${count} ${noun}.`);
     } catch (caught) {
-      setError(caught instanceof VtxError || caught instanceof Error ? caught.message : "Could not open that file.");
+      setError(
+        caught instanceof VtxError ||
+        caught instanceof Vx50Error ||
+        caught instanceof Vx2Error ||
+        caught instanceof Cambridge50Error ||
+        caught instanceof AdioGtError ||
+        caught instanceof AdioBsError ||
+        caught instanceof Error
+          ? caught.message
+          : "Could not open that file.",
+      );
     }
   }
 
   function download() {
     const current = bankRef.current;
     try {
-      const bytes = writeVtx(current);
+      const bytes =
+        familyRef.current === "adio-bs"
+          ? writeAdioBs(current)
+          : familyRef.current === "adio-gt"
+            ? writeAdioGt(current)
+            : familyRef.current === "cambridge50"
+              ? writeCambridge50(current)
+              : familyRef.current === "vx2"
+                ? writeVx2(current)
+                : familyRef.current === "vx50"
+                  ? writeVx50(current)
+                  : writeVtx(current);
       const buffer = new ArrayBuffer(bytes.byteLength);
       new Uint8Array(buffer).set(bytes);
       const blob = new Blob([buffer], { type: "application/octet-stream" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = downloadName(fileName);
+      link.download =
+        familyRef.current === "adio-bs"
+          ? adioBsDownloadName(fileName)
+          : familyRef.current === "adio-gt"
+            ? adioGtDownloadName(fileName)
+            : familyRef.current === "cambridge50"
+              ? cambridge50DownloadName(fileName)
+              : familyRef.current === "vx2"
+                ? vx2DownloadName(fileName)
+                : familyRef.current === "vx50"
+                  ? vx50DownloadName(fileName)
+                  : downloadName(fileName);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -284,17 +519,35 @@ export function Bench() {
     const item = bankRef.current.programs[activeIndex];
     if (!item) return;
     clipboardRef.current = cloneProgram(item);
+    clipboardFamilyRef.current = familyRef.current;
     setHasClipboard(true);
   }
 
   function pasteSlot() {
     const copied = clipboardRef.current;
     if (!copied) return;
+    const expected = familyParamCount(familyRef.current);
+    if (copied.params.length !== expected || clipboardFamilyRef.current !== familyRef.current) {
+      setError("That copied program belongs to the other amp family.");
+      return;
+    }
     update(() => cloneProgram(copied));
   }
 
   function resetSlot() {
-    update(() => blankProgram());
+    update(() =>
+      familyRef.current === "adio-bs"
+        ? blankAdioBsProgram()
+        : familyRef.current === "adio-gt"
+          ? blankAdioGtProgram()
+          : familyRef.current === "cambridge50"
+            ? blankCambridge50Program()
+            : familyRef.current === "vx2"
+              ? blankVx2Program()
+              : familyRef.current === "vx50"
+                ? blankVx50Program()
+                : blankProgram(),
+    );
   }
 
   function swapSlots() {
@@ -333,15 +586,59 @@ export function Bench() {
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] tracking-[0.22em] text-[oklch(0.78_0.04_80)] uppercase">
-              VOX Tone Room · VT20X / VT40X / VT100X
+              {family === "adio-bs"
+                ? "VOX Tone Room · Adio BS / Adio Air BS"
+                : family === "adio-gt"
+                  ? "VOX Tone Room · Adio GT / Adio Air GT"
+                  : family === "cambridge50"
+                    ? "VOX Tone Room · Cambridge50"
+                    : family === "vx2"
+                      ? "VOX Tone Room · VX II"
+                      : family === "vx50"
+                        ? "VOX Tone Room · VX50 GTV"
+                        : "VOX Tone Room · VT20X / VT40X / VT100X"}
             </p>
             <h1 className="font-heading text-4xl text-[oklch(0.95_0.02_90)] sm:text-5xl">
               Vtx Bench
             </h1>
             <p className="mt-1 max-w-xl text-sm text-[oklch(0.82_0.02_85)]">
-              Describe a tone. The bench rewrites one program in the bank and saves a
-              <span className="font-mono"> .vtxprog </span>
-              Tone Room can open.
+              {family === "adio-bs" ? (
+                <>
+                  Edit one Adio BS or Adio Air BS program and save an
+                  <span className="font-mono"> .absprog </span>
+                  Tone Room can open.
+                </>
+              ) : family === "adio-gt" ? (
+                <>
+                  Edit one Adio GT or Adio Air GT program and save a
+                  <span className="font-mono"> .agtprog </span>
+                  Tone Room can open.
+                </>
+              ) : family === "cambridge50" ? (
+                <>
+                  Edit one Cambridge50 program and save a
+                  <span className="font-mono"> .cam50prog </span>
+                  Tone Room can open.
+                </>
+              ) : family === "vx2" ? (
+                <>
+                  Edit one VX II program and save a
+                  <span className="font-mono"> .vx2prog </span>
+                  Tone Room can open.
+                </>
+              ) : family === "vx50" ? (
+                <>
+                  Edit one VX50 GTV program and save a
+                  <span className="font-mono"> .vx50gtvprog </span>
+                  Tone Room can open.
+                </>
+              ) : (
+                <>
+                  Describe a tone. The bench rewrites one program in the bank and saves a
+                  <span className="font-mono"> .vtxprog </span>
+                  Tone Room can open.
+                </>
+              )}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -354,17 +651,14 @@ export function Bench() {
             <Button variant="secondary" size="sm" onClick={() => fileRef.current?.click()}>
               Open file
             </Button>
-            <Button variant="secondary" size="sm" onClick={newBank}>
-              New bank
-            </Button>
             <Button size="sm" onClick={download}>
               Download bank
             </Button>
-            <HelpDialog />
+            <HelpDialog family={family} />
             <input
               ref={fileRef}
               type="file"
-              accept=".vtxprog,application/octet-stream,*/*"
+              accept=".vtxprog,.vx50gtvprog,.vx2prog,.cam50prog,.agtprog,.absprog,application/octet-stream,*/*"
               className="hidden"
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -375,6 +669,25 @@ export function Bench() {
           </div>
         </header>
 
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <p className="shrink-0 text-[11px] tracking-[0.16em] text-[oklch(0.78_0.04_80)] uppercase">
+            New bank
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {NEW_BANKS.map((item) => (
+              <Button
+                key={item.id}
+                variant={family === item.id ? "default" : "secondary"}
+                size="sm"
+                aria-label={`New ${item.label} bank`}
+                onClick={() => newFamilyBank(item.id)}
+              >
+                {item.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
         {error ? (
           <p className="rounded-lg border border-destructive/40 bg-destructive/15 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
             {error}
@@ -384,11 +697,12 @@ export function Bench() {
         {bank.programs.length !== 8 ? (
           <p className="rounded-lg border border-[oklch(0.72_0.12_75)] bg-black/25 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
             This bank has {bank.programs.length} {bank.programs.length === 1 ? "program" : "programs"}. The
-            amp’s user bank is 8 programs, A-1 through B-4.
+            amp’s user bank is 8 programs, {compactFamily(family) ? "A1 through B4" : "A-1 through B-4"}.
           </p>
         ) : null}
 
-          <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <div className={compactFamily(family) ? "grid gap-6" : "grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]"}>
+            {family === "vtx" ? (
             <aside className="order-2 flex flex-col gap-4 rounded-2xl bg-card p-4 text-card-foreground shadow-lg lg:order-1">
               <div className="space-y-2">
                 <Label htmlFor="prompt">Tone</Label>
@@ -428,6 +742,7 @@ export function Bench() {
                 </ul>
               ) : null}
             </aside>
+            ) : null}
 
             <section className="order-1 flex min-w-0 flex-col gap-4 lg:order-2">
               <div
@@ -451,7 +766,7 @@ export function Bench() {
                     }`}
                   >
                     <span className="block text-[10px] tracking-[0.14em] uppercase opacity-70">
-                      {slotLabel(index)}
+                      {familySlotLabel(family, index)}
                     </span>
                     <span className="block truncate text-sm">{item.name || "Empty"}</span>
                   </button>
@@ -467,11 +782,28 @@ export function Bench() {
                       value={program.name}
                       maxLength={16}
                       onChange={(event) =>
-                        update((item) => ({ ...item, name: sanitizeProgramName(event.target.value) }), true)
+                        update(
+                          (item) => ({
+                            ...item,
+                            name:
+                              family === "adio-bs"
+                                ? sanitizeAdioBsName(event.target.value)
+                                : family === "adio-gt"
+                                  ? sanitizeAdioGtName(event.target.value)
+                                  : family === "cambridge50"
+                                    ? sanitizeCambridge50Name(event.target.value)
+                                    : family === "vx2"
+                                      ? sanitizeVx2Name(event.target.value)
+                                      : family === "vx50"
+                                        ? sanitizeVx50Name(event.target.value)
+                                        : sanitizeProgramName(event.target.value),
+                          }),
+                          true,
+                        )
                       }
                     />
                     <p className="text-xs text-muted-foreground">
-                      {program.name.length}/16 characters · {slotLabel(activeIndex)} · {fileName}
+                      {program.name.length}/16 characters · {familySlotLabel(family, activeIndex)} · {fileName}
                       {dirty ? " · Unsaved changes" : ""}
                     </p>
                   </div>
@@ -497,7 +829,7 @@ export function Bench() {
                         {bank.programs.map((_, index) =>
                           index === activeIndex ? null : (
                             <option key={index} value={index}>
-                              {slotLabel(index)}
+                              {familySlotLabel(family, index)}
                             </option>
                           ),
                         )}
@@ -508,6 +840,43 @@ export function Bench() {
                     </Button>
                   </div>
                 </div>
+                {family === "adio-bs" ? (
+                  <div className="mt-4">
+                    <AdioBsPanel
+                      program={program}
+                      onProgram={(next, coalesce) => update(() => next, coalesce)}
+                    />
+                  </div>
+                ) : family === "adio-gt" ? (
+                  <div className="mt-4">
+                    <AdioGtPanel
+                      program={program}
+                      onProgram={(next, coalesce) => update(() => next, coalesce)}
+                    />
+                  </div>
+                ) : family === "cambridge50" ? (
+                  <div className="mt-4">
+                    <Cambridge50Panel
+                      program={program}
+                      onProgram={(next, coalesce) => update(() => next, coalesce)}
+                    />
+                  </div>
+                ) : family === "vx2" ? (
+                  <div className="mt-4">
+                    <Vx2Panel
+                      program={program}
+                      onProgram={(next, coalesce) => update(() => next, coalesce)}
+                    />
+                  </div>
+                ) : family === "vx50" ? (
+                  <div className="mt-4">
+                    <Vx50Panel
+                      program={program}
+                      onProgram={(next, coalesce) => update(() => next, coalesce)}
+                    />
+                  </div>
+                ) : (
+                <>
                 <p className="mt-3 text-sm">{describeProgram(program)}</p>
 
                 <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_180px]">
@@ -683,6 +1052,8 @@ export function Bench() {
                     </div>
                   </div>
                 </div>
+                </>
+                )}
 
               </div>
             </section>
@@ -845,7 +1216,223 @@ function EffectBlock({
   );
 }
 
-function HelpDialog() {
+function HelpDialog({ family }: { family: Family }) {
+  if (family === "adio-bs") {
+    return (
+      <Dialog>
+        <DialogTrigger
+          render={<Button variant="secondary" size="sm" />}
+        >
+          How the file works
+        </DialogTrigger>
+        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>What an .absprog file is</DialogTitle>
+            <DialogDescription>
+              A Tone Room bank for the Adio BS and the Adio Air BS.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm text-muted-foreground">
+            <p>
+              The file starts with the text ABSPROG1000, then a run of 62-byte programs.
+              Sixteen bytes are the name. The next 46 are noise reduction, the amp model,
+              the bass or guitar controls, FX1, and FX2. Eight programs fill the amp: A1
+              through B4. A file can carry extra slots. Adio BS and Adio Air BS use this
+              same file.
+            </p>
+            <p>
+              Loading the file in Tone Room replaces programs on the amp. Save your current
+              bank from Tone Room before you send one of these over.
+            </p>
+            <p>
+              A 0–10 knob stores that position times ten. Classic treble, middle, and bass
+              show −10.0 through +10.0. Amp models run from Classic Bright through Flat.
+              Changing the model here writes the amp id. Tone Room can also load that
+              model’s preset knobs and effects.
+            </p>
+            <p>
+              FX1 speed is one byte. FX2 time is little-endian milliseconds. Delay time
+              reached 30 ms and 1000 ms. Hall time reached 320 ms and 2500 ms.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+  if (family === "adio-gt") {
+    return (
+      <Dialog>
+        <DialogTrigger
+          render={<Button variant="secondary" size="sm" />}
+        >
+          How the file works
+        </DialogTrigger>
+        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>What a .agtprog file is</DialogTitle>
+            <DialogDescription>
+              A Tone Room bank for the Adio GT and Adio Air GT.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm text-muted-foreground">
+            <p>
+              The file starts with the text AGTPROG1000, then a run of 62-byte programs.
+              Sixteen bytes are the name. The next 46 are noise reduction, the effect
+              enables, the amp model, the amp knobs, FX1, and FX2. Eight programs fill
+              the amp: A1 through B4. A file can carry extra slots. Adio GT and Adio Air
+              GT use this same file.
+            </p>
+            <p>
+              Loading the file in Tone Room replaces programs on the amp. Save your current
+              bank from Tone Room before you send one of these over.
+            </p>
+            <p>
+              A 0–10 knob stores that position times ten. Amp models run from Deluxe CL
+              Vibrato through Texas Lead and Acoustic Simulator. FLAT stores 38. Changing
+              the model here writes the amp id. Tone Room also loads that model’s preset
+              name, knobs, and effects.
+            </p>
+            <p>
+              FX1 types start at 3: CE Chorus through Harmonic Trem. Speed is one byte,
+              0–100, and Tone Room shows a nonlinear Hz value. FX2 is Tape, Analog Delay,
+              Wide Delay, Cross Delay, Room, Hall, Spring, or Plate. Time is little-endian
+              milliseconds. Delay reached 30 ms and 1000 ms. Hall reached 320 ms and 2500 ms.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+  if (family === "cambridge50") {
+    return (
+      <Dialog>
+        <DialogTrigger
+          render={<Button variant="secondary" size="sm" />}
+        >
+          How the file works
+        </DialogTrigger>
+        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>What a .cam50prog file is</DialogTitle>
+            <DialogDescription>
+              A Tone Room bank for the Cambridge50.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm text-muted-foreground">
+            <p>
+              The file starts with the text CAMBRG50PROG, then a run of 30-byte programs.
+              Sixteen bytes are the name. The next 14 are noise reduction, volume, the amp
+              model, gain, treble, middle, bass, modulation, and delay or reverb. Eight
+              programs fill the amp: A1 through B4. A file can carry extra slots.
+            </p>
+            <p>
+              Loading the file in Tone Room replaces programs on the amp. Save your current
+              bank from Tone Room before you send one of these over.
+            </p>
+            <p>
+              A 0–10 knob stores that position times ten. Amp models are Deluxe CL,
+              Boutique CL, Boutique OD, VOX AC30, VOX AC30TB, Brit 1959, Brit 800, Brit VM,
+              SL-OD, Double Rec, and LINE. Changing the model here writes the amp id. Tone
+              Room also loads that model’s preset name, knobs, and effects.
+            </p>
+            <p>
+              Modulation is Chorus, Flanger, Org Phase, or Twin Trem. Speed is stored as
+              little-endian millihertz. Selecting a type writes that type’s default speed.
+              Turning modulation off writes speed 0.300 Hz. Delay and reverb are A.Delay,
+              Tape Echo, Spring, or Hall. Mix is the 0–10 knob. Time is little-endian
+              milliseconds, from 40 ms to 1110 ms.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+  if (family === "vx2") {
+    return (
+      <Dialog>
+        <DialogTrigger
+          render={<Button variant="secondary" size="sm" />}
+        >
+          How the file works
+        </DialogTrigger>
+        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>What a .vx2prog file is</DialogTitle>
+            <DialogDescription>
+              A Tone Room bank for the VX II.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm text-muted-foreground">
+            <p>
+              The file starts with the text VX2PROG1000, then a run of 30-byte programs.
+              Sixteen bytes are the name. The next 14 are noise reduction, volume, the amp
+              model, gain, treble, middle, bass, modulation, and delay or reverb. Eight
+              programs fill the amp: A1 through B4. A file can carry extra slots.
+            </p>
+            <p>
+              Loading the file in Tone Room replaces programs on the amp. Save your current
+              bank from Tone Room before you send one of these over.
+            </p>
+            <p>
+              A 0–10 knob stores that position times ten. Amp models are Deluxe CL,
+              Tweed 4x10, Boutique CL, Boutique OD, VOX AC30, VOX AC30TB, Brit 1959, Brit 800,
+              Brit VM, SL-OD, and Double Rec. Changing the model here writes the amp id. Tone
+              Room also loads that model’s preset name, knobs, and effects.
+            </p>
+            <p>
+              Modulation is Chorus, Flanger, Org Phase, or Twin Trem. Speed is stored as
+              little-endian millihertz. Delay and reverb are A.Delay, Tape Echo, Spring, or
+              Hall. Mix is the 0–10 knob. Time is little-endian milliseconds. Spring time
+              reached 40 ms and 1110 ms.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+  if (family === "vx50") {
+    return (
+      <Dialog>
+        <DialogTrigger
+          render={<Button variant="secondary" size="sm" />}
+        >
+          How the file works
+        </DialogTrigger>
+        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>What a .vx50gtvprog file is</DialogTitle>
+            <DialogDescription>
+              A Tone Room bank for the VX50 GTV.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm text-muted-foreground">
+            <p>
+              The file starts with the text VX50GTVPROG, then a run of 30-byte programs.
+              Sixteen bytes are the name. The next 14 are noise reduction, volume, the amp
+              model, gain, treble, middle, bass, modulation, and delay or reverb. Eight
+              programs fill the amp: A1 through B4. A file can carry extra slots.
+            </p>
+            <p>
+              Loading the file in Tone Room replaces programs on the amp. Save your current
+              bank from Tone Room before you send one of these over.
+            </p>
+            <p>
+              A 0–10 knob stores that position times ten. Amp models are Deluxe CL,
+              Boutique CL, Boutique OD, VOX AC30, VOX AC30TB, Brit 1959, Brit 800, Brit VM,
+              SL-OD, Double Rec, and LINE. Changing the model here writes the amp id. Tone
+              Room also loads that model’s preset name, knobs, and effects.
+            </p>
+            <p>
+              Modulation is Chorus, Flanger, Org Phase, or Twin Trem. Speed is stored as
+              little-endian millihertz. Delay and reverb are A.Delay, Tape Echo, Spring, or
+              Hall. Mix is the 0–10 knob. Time is little-endian milliseconds. Spring time
+              reached 40 ms and 1110 ms.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
   return (
     <Dialog>
       <DialogTrigger

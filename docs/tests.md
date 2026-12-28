@@ -9,7 +9,7 @@ npm run lint
 NODE_ENV=production npm run build
 ```
 
-`npm test` runs `npm run check`, which runs `scripts/check-vtx.ts` with `tsx`. `npm run typecheck` runs `tsc --noEmit`. `npm run build` forces `NODE_ENV=production` before `next build`. `npm start` serves the static export in `out` at <http://127.0.0.1:4179/vox-vtxprog-editor/>. It does not run `next start`, which cannot host an exported site.
+`npm test` runs `npm run check`, which runs `scripts/check-vtx.ts`, `scripts/check-vx50.ts`, `scripts/check-vx2.ts`, `scripts/check-cambridge50.ts`, `scripts/check-adio-gt.ts`, and `scripts/check-adio-bs.ts` with `tsx`. `npm run typecheck` runs `tsc --noEmit`. `npm run build` forces `NODE_ENV=production` before `next build`. `npm start` serves the static export in `out` at <http://127.0.0.1:4179/vox-vtxprog-editor/>. It does not run `next start`, which cannot host an exported site.
 
 The script shapes a few tone descriptions from a blank program, rejects a file that is too short to be a bank, and builds synthetic programs that lock the bytes the editor writes:
 
@@ -33,4 +33,14 @@ The script shapes a few tone descriptions from a blank program, rejects a file t
 - `writeVtx` rejects an empty bank, a program whose parameter list is not 46 bytes, and a parameter outside 0–255, including a fractional value.
 - `downloadName` turns “My Bank.vtxprog” into `My_Bank.vtxprog` and falls back to `tone-bank.vtxprog`. `slotLabel` names banks A and B through channel 4, then extra slots.
 
-The script does not open Tone Room, and it does not send a program to an amp.
+`scripts/check-vx50.ts` locks the VX50 GTV writes: the `VX50GTVPROG ` header, 30-byte programs, knob bytes stored times ten, modulation speed as little-endian millihertz, delay time as little-endian milliseconds, the default speed written when a modulation type is turned on from off, and speed 0 when modulation is turned off. It also checks that a VT bank and a VX50 bank reject each other’s magic.
+
+`scripts/check-vx2.ts` locks the VX II writes: the `VX2PROG1000 ` header, 30-byte programs, knob bytes stored times ten, modulation speed as little-endian millihertz, delay time as little-endian milliseconds, the default speed written when a modulation type is turned on from off, and speed 0 when modulation is turned off. It also checks that a VT bank, a VX50 bank, and a VX II bank reject each other’s magic.
+
+`scripts/check-cambridge50.ts` locks the Cambridge50 writes: the `CAMBRG50PROG` header, 30-byte programs, knob bytes stored times ten, modulation speed as little-endian millihertz, delay time as little-endian milliseconds, the default speed written when a modulation type is selected, and speed 0.300 Hz when modulation is turned off. It also checks that VT, VX50, and Cambridge50 banks reject each other’s magic.
+
+`scripts/check-adio-gt.ts` locks the Adio GT writes: the `AGTPROG1000 ` header, 62-byte programs, knob bytes stored times ten, FX1 and FX2 enable bits, FX1 speed as one byte, FX2 time as little-endian milliseconds, and FLAT stored as amp id 38. It also checks that VT, VX50, and Adio GT banks reject each other’s magic.
+
+`scripts/check-adio-bs.ts` locks the Adio BS writes: the `ABSPROG1000 ` header, 62-byte programs, knob bytes stored times ten, classic EQ shown from −10.0 to +10.0, FX1 and FX2 enable bits, FX2 time as little-endian milliseconds, and the default time written when an FX2 type is selected. It also checks that VT, VX50, and Adio BS banks reject each other’s magic.
+
+The scripts do not open Tone Room, and they do not send a program to an amp.
