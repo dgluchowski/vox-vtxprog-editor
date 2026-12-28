@@ -2,11 +2,11 @@
 
 The editor runs in the browser at <https://dgluchowski.github.io/vox-vtxprog-editor/>.
 
-A `.vtxprog` file is a VOX Tone Room program bank for the VT20X, VT40X, and VT100X. A `.vx50gtvprog` file is the VX50 GTV bank. A `.vx2prog` file is the VX II bank. A `.cam50prog` file is the Cambridge50 bank. The other Tone Room families are future work. This project is not affiliated with VOX or Korg.
+A `.vtxprog` file is a VOX Tone Room program bank for the VT20X, VT40X, and VT100X. A `.vx50gtvprog` file is the VX50 GTV bank. A `.vx2prog` file is the VX II bank. A `.cam50prog` file is the Cambridge50 bank. A `.agtprog` file is the Adio GT and Adio Air GT bank. The other Tone Room families are future work. This project is not affiliated with VOX or Korg.
 
 ## Abstract
 
-VOX Tone Room stores user programs for the VT20X, VT40X, and VT100X amplifiers in `.vtxprog` files, for the VX50 GTV in `.vx50gtvprog` files, for the VX II in `.vx2prog` files, and for the Cambridge50 in `.cam50prog` files. Those formats are undocumented, so a program can be edited only inside Tone Room. An outside editor had no reliable way to change a bank the amplifier would load. The objective of this work is to map the formats so a browser editor can read and write these banks. Controlled saves in Tone Room moved one control at a time, and the files were diffed so each changed byte could be attributed to that control. Synthetic test programs then locked the mapping by checking the bytes the editor writes. The primary outcome is a verified map of the program parameters and a browser editor built on that map. The editor opens a bank, edits a program from the panel or, for a VT bank, from a short text description of the tone, and saves a bank Tone Room accepts. The map matters because these programs can now be prepared and revised outside Tone Room.
+VOX Tone Room stores user programs for the VT20X, VT40X, and VT100X amplifiers in `.vtxprog` files, for the VX50 GTV in `.vx50gtvprog` files, for the VX II in `.vx2prog` files, for the Cambridge50 in `.cam50prog` files, and for the Adio GT and Adio Air GT in `.agtprog` files. Those formats are undocumented, so a program can be edited only inside Tone Room. An outside editor had no reliable way to change a bank the amplifier would load. The objective of this work is to map the formats so a browser editor can read and write these banks. Controlled saves in Tone Room moved one control at a time, and the files were diffed so each changed byte could be attributed to that control. Synthetic test programs then locked the mapping by checking the bytes the editor writes. The primary outcome is a verified map of the program parameters and a browser editor built on that map. The editor opens a bank, edits a program from the panel or, for a VT bank, from a short text description of the tone, and saves a bank Tone Room accepts. The map matters because these programs can now be prepared and revised outside Tone Room.
 
 ## Method
 
@@ -97,7 +97,7 @@ npm run lint
 NODE_ENV=production npm run build
 ```
 
-The VX50 GTV layout is in [docs/vx50gtv.md](docs/vx50gtv.md). The VX II layout is in [docs/vx2.md](docs/vx2.md). The Cambridge50 layout is in [docs/cambridge50.md](docs/cambridge50.md).
+The VX50 GTV layout is in [docs/vx50gtv.md](docs/vx50gtv.md). The VX II layout is in [docs/vx2.md](docs/vx2.md). The Cambridge50 layout is in [docs/cambridge50.md](docs/cambridge50.md). The Adio GT and Adio Air GT layout is in [docs/adio-gt.md](docs/adio-gt.md).
 
 `npm test` builds synthetic programs that lock these byte writes. It does not open Tone Room. `npm run build` forces a production build. `npm start` serves that static export. Details are in [docs/tests.md](docs/tests.md).
 
