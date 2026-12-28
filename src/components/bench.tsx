@@ -138,7 +138,7 @@ function emptyAdioBsBank(): Bank {
 type Family = "vtx" | "vx50" | "vx2" | "cambridge50" | "adio-gt" | "adio-bs";
 
 const NEW_BANKS: { id: Family; label: string }[] = [
-  { id: "vtx", label: "VT" },
+  { id: "vtx", label: "VT20/VT40" },
   { id: "vx50", label: "VX50 GTV" },
   { id: "vx2", label: "VX II" },
   { id: "cambridge50", label: "Cambridge50" },
