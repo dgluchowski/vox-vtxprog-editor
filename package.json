@@ -1,7 +1,7 @@
 {
   "name": "vtx-bench",
   "version": "0.1.0",
-  "description": "Edit VOX Tone Room .vtxprog banks for the VT20X, VT40X, and VT100X.",
+  "description": "Edit VOX Tone Room .vtxprog and .vx50gtvprog banks.",
   "private": true,
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 4178",
@@ -10,7 +10,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "npm run check",
-    "check": "tsx scripts/check-vtx.ts"
+    "check": "tsx scripts/check-vtx.ts && tsx scripts/check-vx50.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

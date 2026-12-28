@@ -20,7 +20,7 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   title: "Vtx Bench",
-  description: "Edit VOX Tone Room .vtxprog banks from a description of the tone.",
+  description: "Edit VOX Tone Room .vtxprog and .vx50gtvprog banks.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
