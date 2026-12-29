@@ -155,7 +155,7 @@ export function adioGtToneLabel(ampId: number): string {
   return "Tone / Presence";
 }
 
-export function adioGtFx1Knobs(typeId: number): { index: number; label: string; max?: number }[] {
+export function adioGtFx1Knobs(typeId: number): { index: number; label: string; min?: number; max?: number }[] {
   if (typeId === 3 || typeId === 4) {
     return [
       { index: ADIO_GT_PARAM.fx1Speed, label: "Speed", max: 100 },
@@ -190,7 +190,7 @@ export function adioGtFx1Knobs(typeId: number): { index: number; label: string; 
   }
   if (typeId === 12) {
     return [
-      { index: ADIO_GT_PARAM.fx1Speed, label: "Speed", max: 100 },
+      { index: ADIO_GT_PARAM.fx1Speed, label: "Speed", min: 50, max: 100 },
       { index: ADIO_GT_PARAM.fx1Depth, label: "Depth" },
       { index: ADIO_GT_PARAM.fx1Knob3, label: "Duty" },
       { index: ADIO_GT_PARAM.fx1Knob4, label: "Spread" },
@@ -198,7 +198,7 @@ export function adioGtFx1Knobs(typeId: number): { index: number; label: string; 
   }
   if (typeId === 13) {
     return [
-      { index: ADIO_GT_PARAM.fx1Speed, label: "Speed", max: 100 },
+      { index: ADIO_GT_PARAM.fx1Speed, label: "Speed", min: 50, max: 100 },
       { index: ADIO_GT_PARAM.fx1Depth, label: "Depth" },
     ];
   }
@@ -215,7 +215,7 @@ export function adioGtFx2IsReverb(typeId: number): boolean {
 }
 
 export function adioGtTimeRange(typeId: number): { min: number; max: number } {
-  if (typeId === 4) return { min: 195, max: 1200 };
+  if (typeId === 4) return { min: 130, max: 1200 };
   if (typeId === 5) return { min: 320, max: 2500 };
   if (typeId === 6) return { min: 460, max: 2000 };
   if (typeId === 7) return { min: 250, max: 2000 };
@@ -312,7 +312,11 @@ export function setAdioGtEnable(program: AdioGtProgram, fx1: boolean, fx2: boole
 }
 
 export function setAdioGtFx1Type(program: AdioGtProgram, typeId: number): AdioGtProgram {
-  return setAdioGtParam(program, ADIO_GT_PARAM.fx1Type, typeId);
+  const next = setAdioGtParam(program, ADIO_GT_PARAM.fx1Type, typeId);
+  if ((typeId === 12 || typeId === 13) && (next.params[ADIO_GT_PARAM.fx1Speed] ?? 0) < 50) {
+    return setAdioGtParam(next, ADIO_GT_PARAM.fx1Speed, 50);
+  }
+  return next;
 }
 
 export function setAdioGtFx2Type(program: AdioGtProgram, typeId: number): AdioGtProgram {

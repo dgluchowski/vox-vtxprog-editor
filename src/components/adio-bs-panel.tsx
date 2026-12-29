@@ -16,6 +16,7 @@ import {
   formatAdioBsBipolar,
   readAdioBsPair,
   setAdioBsEnable,
+  setAdioBsFx1Type,
   setAdioBsFx2,
   setAdioBsParam,
   writeAdioBsPair,
@@ -127,7 +128,7 @@ export function AdioBsPanel({
             </Button>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Speed is one byte, 0–100. Tone Room shows hertz on a curve that depends on the type.
+            Speed is one byte. Most FX1 types reach 0 and 100. Twin Trem and Harmonic Trem stop at 50. Tone Room shows hertz on a curve that depends on the type.
           </p>
           <div className="mt-3 space-y-1.5">
             <Label>Type</Label>
@@ -136,7 +137,7 @@ export function AdioBsPanel({
               items={fx1Items(fx1Type)}
               onValueChange={(value) => {
                 if (value == null) return;
-                onProgram(setAdioBsParam(program, ADIO_BS_PARAM.fx1Type, Number(value)));
+                onProgram(setAdioBsFx1Type(program, Number(value)));
               }}
             >
               <SelectTrigger className="w-full">
@@ -521,7 +522,7 @@ function Fx1Controls({
   if (typeId === 12) {
     return (
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <Knob label="Speed" value={speed} onChange={(value) => onKnob(ADIO_BS_PARAM.fx1Speed, value)} />
+        <Knob label="Speed" min={50} value={speed} onChange={(value) => onKnob(ADIO_BS_PARAM.fx1Speed, value)} />
         <Knob label="Depth" value={depth} onChange={(value) => onKnob(ADIO_BS_PARAM.fx1Depth, value)} />
         <Knob label="Duty" value={mix} onChange={(value) => onKnob(ADIO_BS_PARAM.fx1Mix, value)} />
         <Knob label="Spread" value={manual} onChange={(value) => onKnob(ADIO_BS_PARAM.fx1Manual, value)} />
@@ -532,7 +533,7 @@ function Fx1Controls({
   if (typeId === 13) {
     return (
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <Knob label="Speed" value={speed} onChange={(value) => onKnob(ADIO_BS_PARAM.fx1Speed, value)} />
+        <Knob label="Speed" min={50} value={speed} onChange={(value) => onKnob(ADIO_BS_PARAM.fx1Speed, value)} />
         <Knob label="Depth" value={depth} onChange={(value) => onKnob(ADIO_BS_PARAM.fx1Depth, value)} />
       </div>
     );

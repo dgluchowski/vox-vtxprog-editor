@@ -71,7 +71,7 @@ A 0–10 knob is stored times ten, so 5.0 is 50 and 10.0 is 100. Effect types ar
 
 Modulation speed is an unsigned little-endian millihertz count in two bytes. 0.200 Hz is 200 and 0. 0.300 Hz is 44 and 1. 1.000 Hz is 232 and 3. 1.576 Hz is 40 and 6. 2.188 Hz is 140 and 8. 5.000 Hz is 136 and 19. 7.000 Hz is 88 and 27. 9.000 Hz is 40 and 35. 10.000 Hz is 16 and 39.
 
-Chorus speed reached 7.000 Hz. Flanger reached 5.000 Hz. Org Phase reached 9.000 Hz. Twin Trem reached 10.000 Hz. Dragging a speed knob to its floor turned that effect off in the saves that tried it, so the floor of each speed range is not recorded here. Turning modulation off stores type 0 and speed 0.
+A clamp test drove each speed knob to both ends and wrote the slot. Chorus reached 0.300 Hz and 7.000 Hz. Flanger reached 0.100 Hz and 5.000 Hz. Org Phase reached 0.150 Hz and 9.000 Hz. Twin Trem reached 2.500 Hz and 10.000 Hz. The earlier mapping saves turned the effect off when a speed knob was dragged to the floor, so those saves did not record the floors. Turning modulation off stores type 0 and speed 0.
 
 Delay and reverb time is an unsigned little-endian millisecond count. 40 ms is 40 and 0. 328 ms is 72 and 1. 632 ms is 120 and 2. 1110 ms is 86 and 4.
 
@@ -112,7 +112,7 @@ Selecting a model in Tone Room also loads that model’s preset name, knobs, and
 
 Selecting Chorus from off writes speed 300. Flanger writes 200. Org Phase writes 1000. Twin Trem writes 5000. Turning modulation off writes type 0 and speed 0. Selecting a delay or reverb type from off writes the type byte and leaves mix and time as they are. On the blank program those leftovers are mix 0 and time 40 ms.
 
-Spring mix reached 0 and 100. Spring time reached 40 ms and 1110 ms.
+Spring mix reached 0 and 100. Spring time reached 40 ms and 1110 ms. A clamp test drove A.Delay, Tape Echo, Spring, and Hall to 40 ms and 1110 ms.
 
 ## Blank program
 

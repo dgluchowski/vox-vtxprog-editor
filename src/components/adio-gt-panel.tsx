@@ -168,8 +168,8 @@ export function AdioGtPanel({
         <div className="rounded-xl border border-border p-3">
           <h3 className="text-sm font-medium">FX1</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            Enable is bit 2 of parameter 1. Speed is one byte, 0–100. Tone Room shows a nonlinear Hz
-            value.
+            Enable is bit 2 of parameter 1. Speed is one byte. Most types reach 0 and 100. Twin Trem
+            and Harmonic Trem stop at 50. Tone Room shows a nonlinear Hz value.
           </p>
           <div className="mt-3">
             <Switch
@@ -205,7 +205,7 @@ export function AdioGtPanel({
               <Knob
                 key={knob.label}
                 label={knob.label}
-                min={0}
+                min={knob.min ?? 0}
                 max={knob.max ?? 100}
                 value={program.params[knob.index]}
                 format={

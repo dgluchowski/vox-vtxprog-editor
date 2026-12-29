@@ -257,6 +257,15 @@ export function writeAdioBsPair(params: readonly number[], index: number, value:
   return next;
 }
 
+/** Twin Trem and Harmonic Trem speed stops at 50. Other FX1 types reach 0. */
+export function setAdioBsFx1Type(program: AdioBsProgram, typeId: number): AdioBsProgram {
+  const next = setAdioBsParam(program, ADIO_BS_PARAM.fx1Type, typeId);
+  if ((typeId === 12 || typeId === 13) && (next.params[ADIO_BS_PARAM.fx1Speed] ?? 0) < 50) {
+    return setAdioBsParam(next, ADIO_BS_PARAM.fx1Speed, 50);
+  }
+  return next;
+}
+
 export function setAdioBsEnable(program: AdioBsProgram, fx1: boolean, fx2: boolean): AdioBsProgram {
   const kept = (program.params[ADIO_BS_PARAM.enable] ?? 0) & ~(ADIO_BS_FX1_ON | ADIO_BS_FX2_ON);
   const enable = kept | (fx1 ? ADIO_BS_FX1_ON : 0) | (fx2 ? ADIO_BS_FX2_ON : 0);

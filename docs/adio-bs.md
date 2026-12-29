@@ -90,7 +90,7 @@ NR sens stores 0 for off and 1 through 4 for the four on positions.
 
 MID FREQ is a selector: 0 is 200, 1 is 320, 2 is 440, 3 is 560, 4 is 680, and 5 is 800.
 
-FX1 speed, and the other FX1 knobs, are single bytes from 0 to 100. Tone Room shows modulation speed in hertz on a curve that depends on the type. Stereo chorus stored 0 showed 0.100 Hz, stored 25 showed 0.30 Hz, stored 49 showed 0.96 Hz, and stored 100 showed 10.0 Hz. Twin trem and harmonic trem stored 25 showed 1.00 Hz. The stored value is the byte, not a millihertz pair.
+FX1 speed, and the other FX1 knobs, are single bytes. A clamp test drove each type’s first knob to both ends. Comp sens, T.Wah sens, Fuzz gain, and the chorus, flanger, phaser, and Small Phase speeds reached 0 and 100. Twin Trem and Harmonic Trem speed stopped at 50 and reached 100. Tone Room shows modulation speed in hertz on a curve that depends on the type. Stereo chorus stored 0 showed 0.100 Hz, stored 25 showed 0.30 Hz, stored 49 showed 0.96 Hz, and stored 100 showed 10.0 Hz. Twin trem and harmonic trem stored 25 showed 1.00 Hz, and driving that speed knob to the floor wrote 50. The stored value is the byte, not a millihertz pair. The other FX1 knobs were not driven to both ends in that clamp test.
 
 FX2 time is an unsigned little-endian millisecond count.
 

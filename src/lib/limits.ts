@@ -115,14 +115,11 @@ function modulationRange(family: Family, type: number): { min: number; max: numb
     if (type === 3) return { min: 150, max: 9000 };
     return { min: 2500, max: 10000 };
   }
-  // VX50 GTV. Chorus 300–7000 mHz is from the Tone Room clamp test.
-  // The other floors were not recorded in the mapping saves. Until those
-  // clamp tests finish, keep the lowest speed those saves did write: the
-  // default stored when the type is selected from off.
+  // VX50 GTV. Floors and ceilings are the values Tone Room wrote after the speed knob was driven.
   if (type === 1) return { min: 300, max: 7000 };
-  if (type === 2) return { min: 200, max: 5000 };
-  if (type === 3) return { min: 1000, max: 9000 };
-  return { min: 5000, max: 10000 };
+  if (type === 2) return { min: 100, max: 5000 };
+  if (type === 3) return { min: 150, max: 9000 };
+  return { min: 2500, max: 10000 };
 }
 
 function vtPedal2Pair(type: number): { min: number; max: number; control: string } {
@@ -253,7 +250,6 @@ export function validateProgram(family: Family, program: ProgramLike, index: num
       [7, "Volume"],
       [8, "Tone"],
       [9, "Resonance"],
-      [16, "FX1 speed"],
       [17, "FX1 depth"],
       [18, "FX1 knob"],
       [19, "FX1 knob"],
@@ -269,6 +265,8 @@ export function validateProgram(family: Family, program: ProgramLike, index: num
     checkSet(issues, index, params, 11, "Low cut", SWITCH);
     checkSet(issues, index, params, 12, "Mid boost", SWITCH);
     checkSet(issues, index, params, 15, "FX1 type", ids(ADIO_GT_FX1));
+    const gtFx1 = params[15] ?? 0;
+    checkRange(issues, index, params, 16, "FX1 speed", gtFx1 === 12 || gtFx1 === 13 ? 50 : 0, 100);
     if ((params[15] ?? 0) === 9) checkSet(issues, index, params, 18, "Small Phase resonance", [0, 50]);
     if ((params[15] ?? 0) === 10) checkSet(issues, index, params, 19, "Serial / Parallel", SWITCH);
     checkSet(issues, index, params, 23, "FX2 type", ids(ADIO_GT_FX2));
@@ -282,11 +280,13 @@ export function validateProgram(family: Family, program: ProgramLike, index: num
   checkSet(issues, index, params, 0, "NR sens", [0, 1, 2, 3, 4]);
   checkSet(issues, index, params, 1, "Enable flags", ADIO_FLAGS);
   checkSet(issues, index, params, 2, "Amp model", ids(ADIO_BS_AMPS));
-  for (const param of [3, 4, 5, 6, 7, 8, 9, 11, 12, 16, 17, 18, 19, 21, 26, 27, 29, 30]) {
+  for (const param of [3, 4, 5, 6, 7, 8, 9, 11, 12, 17, 18, 19, 21, 26, 27, 29, 30]) {
     checkRange(issues, index, params, param, `Parameter ${param}`, 0, 100);
   }
   checkSet(issues, index, params, 10, "Model switch", SWITCH);
   checkSet(issues, index, params, 15, "FX1 type", ids(ADIO_BS_FX1));
+  const bsFx1 = params[15] ?? 0;
+  checkRange(issues, index, params, 16, "FX1 speed", bsFx1 === 12 || bsFx1 === 13 ? 50 : 0, 100);
   if ((params[15] ?? 0) === 0) checkSet(issues, index, params, 19, "Comp voice", [0, 1, 2]);
   if ((params[15] ?? 0) === 9) checkSet(issues, index, params, 18, "Small Phase resonance", [0, 50]);
   checkSet(issues, index, params, 20, "T.Wah polarity", SWITCH);

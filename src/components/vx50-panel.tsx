@@ -37,7 +37,7 @@ export function Vx50Panel({
   const delayType = program.params[VX50_PARAM.delayType] ?? 0;
   const speed = readVx50Pair(program.params, VX50_PARAM.modSpeed);
   const time = readVx50Pair(program.params, VX50_PARAM.time);
-  const speedMin = modType === 1 ? 300 : modType === 2 ? 200 : modType === 3 ? 1000 : modType === 4 ? 5000 : 0;
+  const speedMin = modType === 1 ? 300 : modType === 2 ? 100 : modType === 3 ? 150 : modType === 4 ? 2500 : 0;
   const speedMax = modType === 1 ? 7000 : modType === 2 ? 5000 : modType === 3 ? 9000 : modType === 4 ? 10000 : 0;
 
   function setKnob(index: number, value: number) {

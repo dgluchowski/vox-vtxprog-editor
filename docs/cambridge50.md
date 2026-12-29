@@ -73,7 +73,7 @@ Modulation speed is an unsigned little-endian millihertz count in two bytes. 0.1
 
 Chorus speed reached 0.300 Hz and 7.000 Hz. Flanger reached 0.100 Hz and 5.000 Hz. Org Phase reached 0.150 Hz and 9.000 Hz. Twin Trem reached 2.500 Hz and 10.000 Hz. Scrolling a speed knob to its floor left the effect on.
 
-Delay and reverb time is an unsigned little-endian millisecond count. 40 ms is 40 and 0. 400 ms is 144 and 1. 610 ms is 98 and 2. 632 ms is 120 and 2. 800 ms is 32 and 3. 1110 ms is 86 and 4. A.Delay, Tape Echo, Spring, and Hall each reached 40 ms and 1110 ms.
+Delay and reverb time is an unsigned little-endian millisecond count. 40 ms is 40 and 0. 400 ms is 144 and 1. 610 ms is 98 and 2. 632 ms is 120 and 2. 800 ms is 32 and 3. 1110 ms is 86 and 4. A.Delay, Tape Echo, Spring, and Hall each reached 40 ms and 1110 ms. A clamp test wrote those same ends after each time knob was driven.
 
 ## Amp model (parameter 2)
 

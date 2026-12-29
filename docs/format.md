@@ -103,7 +103,7 @@ Delay time is an unsigned little-endian millisecond count.
 | 300 ms | 44 | 1 |
 | 1200 ms | 176 | 4 |
 
-Chorus speed uses parameters 16 and 17, range 0.100–10 Hz. Flanger speed uses 24 and 25, range 0.100–5 Hz. Phaser speed uses the same pair, range 0.100–10 Hz. Tremolo speed uses it from 1.650 Hz to 10 Hz. Analog delay and tape echo time use it from 30 ms to 1200 ms.
+Chorus speed uses parameters 16 and 17, range 0.100–10 Hz. Flanger speed uses 24 and 25, range 0.100–5 Hz. Phaser speed uses the same pair, range 0.100–10 Hz. Tremolo speed uses it from 1.650 Hz to 10 Hz. Analog delay and tape echo time use it from 30 ms to 1200 ms. A clamp test drove chorus, each pedal 2 speed, Tape Echo time, and Analog Delay time to both ends and wrote those same values.
 
 ## Amp model (parameter 2)
 

@@ -86,11 +86,11 @@ Parameter 1 is program byte 17. FX1 on adds 2 and FX2 on adds 4.
 
 A 0–10 knob is stored times ten, so 5.0 is 50 and 10.0 is 100. Noise reduction is 0 for off and 1 through 4 for the four NR steps. Switches store 0 or 1. Amp and effect types are ids.
 
-FX1 speed is one byte, 0 through 100. Tone Room shows a nonlinear Hz value: 0 is 0.100 Hz, 25 is 0.30 Hz, 50 is 1.00 Hz, 75 is 3.0 Hz, and 100 is 10.0 Hz.
+FX1 speed is one byte. Most types reach 0 and 100. Twin Trem and Harmonic Trem stop at 50 when the speed knob is driven to the floor, and both reach 100. Tone Room shows a nonlinear Hz value: 0 is 0.100 Hz, 25 is 0.30 Hz, 50 is 1.00 Hz, 75 is 3.0 Hz, and 100 is 10.0 Hz.
 
 Delay and reverb time is an unsigned little-endian millisecond count. 30 ms is 30 and 0. 320 ms is 64 and 1. 1000 ms is 232 and 3. 1200 ms is 176 and 4. 2500 ms is 196 and 9.
 
-Delay time reached 30 ms and 1000 ms. Room time reached 195 ms and 1200 ms. Hall time reached 320 ms and 2500 ms. Spring time reached 460 ms and 2000 ms. Plate time reached 250 ms and 2000 ms. Reverb pre-delay is a raw millisecond count and reached 0 and 70.
+Delay time reached 30 ms and 1000 ms. A later clamp test drove Room to 130 ms and 1200 ms. The earlier mapping save had stopped at 195 ms. Hall time reached 320 ms and 2500 ms. Spring time reached 460 ms and 2000 ms. Plate time reached 250 ms and 2000 ms. Reverb pre-delay is a raw millisecond count and reached 0 and 70.
 
 ## Amp model (parameter 2)
 

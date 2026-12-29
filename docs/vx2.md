@@ -112,7 +112,7 @@ Selecting a model in Tone Room also loads that model’s preset name, knobs, and
 
 Selecting Chorus from off writes speed 300. Flanger writes 100. Org Phase writes 150. Twin Trem writes 2500. A blank program with modulation off stores type 0 and speed 0. Selecting a delay or reverb type from off writes the type byte and leaves mix and time as they are. On the blank program those leftovers are mix 0 and time 40 ms.
 
-Spring mix reached 0 and 100. Spring time reached 40 ms and 1110 ms. A.Delay, Tape Echo, and Hall also reached 1110 ms.
+Spring mix reached 0 and 100. Spring time reached 40 ms and 1110 ms. A clamp test drove A.Delay, Tape Echo, Spring, and Hall to 40 ms and 1110 ms.
 
 ## Blank program
 
