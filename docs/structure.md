@@ -12,6 +12,7 @@ docs/cambridge50.md       Cambridge50 parameter spec
 docs/adio-gt.md           Adio GT and Adio Air GT parameter spec
 docs/adio-bs.md           Adio BS and Adio Air BS parameter spec
 docs/tests.md             How to run the check
+docs/limits.md            Per-family parameter limits and their sources
 docs/structure.md         This layout
 scripts/check-vtx.ts      Synthetic VT parameter locks
 scripts/check-vx50.ts     Synthetic VX50 GTV parameter locks
@@ -19,6 +20,12 @@ scripts/check-vx2.ts      Synthetic VX II parameter locks
 scripts/check-cambridge50.ts  Synthetic Cambridge50 parameter locks
 scripts/check-adio-gt.ts  Synthetic Adio GT parameter locks
 scripts/check-adio-bs.ts  Synthetic Adio BS parameter locks
+scripts/check-layout.ts   Playwright layout and drag-and-drop check
+scripts/check-knob-value.ts  Typed knob parse, clamp, and snap
+scripts/check-limits.ts   Safety-limit fuzz and repair check
+scripts/probe-limits.ts   Boundary banks for the Tone Room clamp test
+src/lib/knob-value.ts     Typed knob units
+src/components/choice.tsx Segmented control
 src/app/                  Next.js page
 src/components/bench.tsx  The editor
 src/components/vx50-panel.tsx  VX50 GTV controls
@@ -35,6 +42,7 @@ src/lib/adio-gt.ts        parseAdioGt / writeAdioGt
 src/lib/adio-bs.ts        parseAdioBs / writeAdioBs
 src/lib/amps.ts           Amp ids, pedal knobs, the bytes the editor writes
 src/lib/tone.ts           Tone-description shaping
+src/lib/limits.ts         Per-family safety limits and validators
 scripts/preview.mjs       Static preview for npm start
 package.json              npm run dev, build, start, lint, test, check, typecheck
 ```

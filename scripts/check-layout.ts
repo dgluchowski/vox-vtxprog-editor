@@ -1,0 +1,318 @@
+/**
+ * Layout and drag-and-drop checks for the static export.
+ * Builds synthetic banks in memory. Does not open Tone Room or ship captures.
+ */
+import { spawn, type ChildProcess } from "node:child_process";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { chromium, type Page } from "playwright";
+import { PEDAL1, PEDAL2 } from "../src/lib/amps";
+import { ADIO_BS_FX1, ADIO_BS_FX2 } from "../src/lib/adio-bs";
+import { ADIO_GT_FX1, ADIO_GT_FX2 } from "../src/lib/adio-gt";
+import { CAMBRIDGE50_DELAY, CAMBRIDGE50_MODULATION } from "../src/lib/cambridge50";
+import { VX2_DELAY, VX2_MODULATION } from "../src/lib/vx2";
+import { VX50_DELAY, VX50_MODULATION } from "../src/lib/vx50";
+import { blankAdioBsProgram, writeAdioBs } from "../src/lib/adio-bs";
+import { blankAdioGtProgram, writeAdioGt } from "../src/lib/adio-gt";
+import { blankCambridge50Program, writeCambridge50 } from "../src/lib/cambridge50";
+import { blankProgram, writeVtx } from "../src/lib/vtx";
+import { blankVx2Program, writeVx2 } from "../src/lib/vx2";
+import { blankVx50Program, writeVx50 } from "../src/lib/vx50";
+
+const BASE = "http://127.0.0.1:4179/vox-vtxprog-editor/";
+const WIDTHS = [1440, 1280, 1024, 768, 390, 360];
+const FAMILIES = [
+  { id: "vtx", label: "VT20/VT40", file: "layout.vtxprog" },
+  { id: "vx50", label: "VX50 GTV", file: "layout.vx50gtvprog" },
+  { id: "vx2", label: "VX II", file: "layout.vx2prog" },
+  { id: "cambridge50", label: "Cambridge50", file: "layout.cam50prog" },
+  { id: "adio-gt", label: "Adio GT", file: "layout.agtprog" },
+  { id: "adio-bs", label: "Adio BS", file: "layout.absprog" },
+] as const;
+
+type Finding = { width: number; family: string; state: string; detail: string };
+
+function bankBytes(family: (typeof FAMILIES)[number]["id"]): Uint8Array {
+  if (family === "vx50") return writeVx50({ programs: [blankVx50Program("Layout")] });
+  if (family === "vx2") return writeVx2({ programs: [blankVx2Program("Layout")] });
+  if (family === "cambridge50") return writeCambridge50({ programs: [blankCambridge50Program("Layout")] });
+  if (family === "adio-gt") return writeAdioGt({ programs: [blankAdioGtProgram("Layout")] });
+  if (family === "adio-bs") return writeAdioBs({ programs: [blankAdioBsProgram("Layout")] });
+  return writeVtx({ programs: [blankProgram("Layout")] });
+}
+
+async function waitForPreview(): Promise<ChildProcess | null> {
+  try {
+    const response = await fetch(BASE);
+    if (response.ok) return null;
+  } catch {
+    // Start the preview below.
+  }
+  const child = spawn("npm", ["start"], { stdio: "ignore", detached: false });
+  for (let attempt = 0; attempt < 40; attempt++) {
+    try {
+      const response = await fetch(BASE);
+      if (response.ok) return child;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  }
+  child.kill();
+  throw new Error("Preview server did not start.");
+}
+
+async function scan(page: Page): Promise<string[]> {
+  return page.evaluate(`(() => {
+    const findings = [];
+    const doc = document.documentElement;
+    if (doc.scrollWidth > doc.clientWidth + 0.5) {
+      findings.push("horizontal page scroll " + doc.scrollWidth + " > " + doc.clientWidth);
+    }
+
+    const visible = (el) => {
+      const style = getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") return false;
+      if (el.getAttribute("aria-hidden") === "true" || el.classList.contains("sr-only")) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    };
+
+    const nearestClip = (el) => {
+      let node = el.parentElement;
+      while (node && node !== document.body) {
+        const style = getComputedStyle(node);
+        const bordered = style.borderTopWidth !== "0px" || style.borderRightWidth !== "0px" || style.borderBottomWidth !== "0px" || style.borderLeftWidth !== "0px";
+        const rounded = style.borderRadius !== "0px";
+        const clipped = style.overflowX !== "visible" || style.overflowY !== "visible";
+        if (bordered || rounded || clipped) return node;
+        node = node.parentElement;
+      }
+      return null;
+    };
+
+    for (const el of Array.from(document.querySelectorAll("body *"))) {
+      if (!visible(el)) continue;
+      const text = (el.textContent || "").trim();
+      if (el.childElementCount === 0 && text.length > 0 && el.scrollWidth > el.clientWidth + 0.5) {
+        findings.push('clipped text "' + text.slice(0, 40) + '"');
+      }
+      const ancestor = nearestClip(el);
+      if (ancestor) {
+        const rect = el.getBoundingClientRect();
+        const box = ancestor.getBoundingClientRect();
+        const ancestorStyle = getComputedStyle(ancestor);
+        const scrollX = ancestorStyle.overflowX === "auto" || ancestorStyle.overflowX === "scroll";
+        const scrollY = ancestorStyle.overflowY === "auto" || ancestorStyle.overflowY === "scroll";
+        const outsideX = !scrollX && (rect.left < box.left - 1 || rect.right > box.right + 1);
+        const outsideY = !scrollY && (rect.top < box.top - 1 || rect.bottom > box.bottom + 1);
+        if (outsideX || outsideY) {
+          const label = text.slice(0, 40) || el.tagName.toLowerCase();
+          findings.push('"' + label + '" extends outside ' + ancestor.tagName.toLowerCase());
+        }
+      }
+    }
+
+    const controls = Array.from(document.querySelectorAll("button, a, input, select, textarea, [role='slider'], [role='combobox']")).filter(visible);
+    for (let i = 0; i < controls.length; i++) {
+      const a = controls[i].getBoundingClientRect();
+      for (let j = i + 1; j < controls.length; j++) {
+        if (controls[i].contains(controls[j]) || controls[j].contains(controls[i])) continue;
+        const b = controls[j].getBoundingClientRect();
+        const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (overlapX > 1 && overlapY > 1) {
+          const left = (controls[i].textContent || controls[i].getAttribute("aria-label") || controls[i].tagName).trim().slice(0, 24);
+          const right = (controls[j].textContent || controls[j].getAttribute("aria-label") || controls[j].tagName).trim().slice(0, 24);
+          findings.push('overlapping controls "' + left + '" and "' + right + '"');
+        }
+      }
+    }
+
+    const focused = document.activeElement;
+    if (focused && focused !== document.body) {
+      const rect = focused.getBoundingClientRect();
+      const style = getComputedStyle(focused);
+      const outline = Number.parseFloat(style.outlineOffset || "0") + Number.parseFloat(style.outlineWidth || "0") + 4;
+      let node = focused.parentElement;
+      while (node && node !== document.body) {
+        const parentStyle = getComputedStyle(node);
+        if (parentStyle.overflowX !== "visible" || parentStyle.overflowY !== "visible") {
+          const box = node.getBoundingClientRect();
+          if (rect.left - outline < box.left - 0.5 || rect.right + outline > box.right + 0.5 || rect.top - outline < box.top - 0.5 || rect.bottom + outline > box.bottom + 0.5) {
+            findings.push("clipped focus ring on " + focused.tagName.toLowerCase());
+            break;
+          }
+        }
+        node = node.parentElement;
+      }
+    }
+
+    for (const popup of Array.from(document.querySelectorAll("[data-slot='select-content'], [data-slot='dialog-content']"))) {
+      if (!visible(popup)) continue;
+      const rect = popup.getBoundingClientRect();
+      if (rect.left < -1 || rect.top < -1 || rect.right > window.innerWidth + 1 || rect.bottom > window.innerHeight + 1) {
+        findings.push(popup.getAttribute("data-slot") + " opens outside the viewport");
+      }
+    }
+
+    return findings;
+  })()`);
+}
+
+async function record(findings: Finding[], page: Page, width: number, family: string, state: string) {
+  const details = await scan(page);
+  for (const detail of details) findings.push({ width, family, state, detail });
+}
+
+async function chooseFamily(page: Page, label: string) {
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: `New ${label} bank`, exact: true }).click();
+  await page.waitForTimeout(80);
+}
+
+async function loadBank(page: Page, path: string) {
+  page.once("dialog", (dialog) => dialog.accept());
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Open file" }).first().click();
+  await (await chooser).setFiles(path);
+  await page.waitForTimeout(80);
+}
+
+async function selectType(page: Page, index: number, option: string) {
+  await page.keyboard.press("Escape");
+  const boxes = page.getByRole("combobox");
+  const count = await boxes.count();
+  if (index >= count) return;
+  await boxes.nth(index).click();
+  const item = page.getByRole("option", { name: option, exact: true }).last();
+  if (await item.count()) {
+    await item.click();
+  }
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(30);
+}
+
+async function exerciseTypes(page: Page, family: (typeof FAMILIES)[number]["id"]) {
+  if (family === "vtx") {
+    for (const effect of PEDAL1) await selectType(page, 1, effect.name);
+    for (const effect of PEDAL2) await selectType(page, 2, effect.name);
+    return;
+  }
+  if (family === "vx50") {
+    for (const effect of VX50_MODULATION) await selectType(page, 1, effect.name);
+    for (const effect of VX50_DELAY) await selectType(page, 2, effect.name);
+    return;
+  }
+  if (family === "vx2") {
+    for (const effect of VX2_MODULATION) await selectType(page, 1, effect.name);
+    for (const effect of VX2_DELAY) await selectType(page, 2, effect.name);
+    return;
+  }
+  if (family === "cambridge50") {
+    for (const effect of CAMBRIDGE50_MODULATION) await selectType(page, 1, effect.name);
+    for (const effect of CAMBRIDGE50_DELAY) await selectType(page, 2, effect.name);
+    return;
+  }
+  if (family === "adio-gt") {
+    for (const effect of ADIO_GT_FX1) await selectType(page, 2, effect.name);
+    for (const effect of ADIO_GT_FX2) await selectType(page, 3, effect.name);
+    return;
+  }
+  for (const effect of ADIO_BS_FX1) await selectType(page, 2, effect.name);
+  for (const effect of ADIO_BS_FX2) await selectType(page, 3, effect.name);
+}
+
+async function dropBank(page: Page, name: string, bytes: Uint8Array) {
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.evaluate(
+    ({ name: fileName, data }) => {
+      const file = new File([new Uint8Array(data)], fileName);
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      const root = document.querySelector("[data-drop-root]") ?? document.body;
+      root.dispatchEvent(new DragEvent("dragenter", { bubbles: true, cancelable: true, dataTransfer: transfer }));
+      root.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: transfer }));
+      root.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer }));
+    },
+    { name, data: Array.from(bytes) },
+  );
+  await page.waitForTimeout(80);
+}
+
+async function main() {
+  const findings: Finding[] = [];
+  const preview = await waitForPreview();
+  const dir = await mkdtemp(join(tmpdir(), "vox-layout-"));
+  const bankPaths = new Map<string, string>();
+  for (const family of FAMILIES) {
+    const path = join(dir, family.file);
+    await writeFile(path, bankBytes(family.id));
+    bankPaths.set(family.id, path);
+  }
+
+  const browser = await chromium.launch();
+  try {
+    for (const width of WIDTHS) {
+      const context = await browser.newContext({ viewport: { width, height: width < 500 ? 844 : 900 } });
+      const page = await context.newPage();
+      await page.goto(BASE, { waitUntil: "networkidle" });
+      await record(findings, page, width, "vtx", "first-run");
+
+      await page.getByRole("button", { name: "How the file works" }).click();
+      await record(findings, page, width, "vtx", "help-dialog");
+      await page.keyboard.press("Escape");
+
+      const amp = page.getByRole("combobox").first();
+      if (await amp.count()) {
+        await amp.click();
+        await record(findings, page, width, "vtx", "amp-menu");
+        await page.keyboard.press("Escape");
+      }
+
+      await page.getByRole("button", { name: "Standard" }).focus();
+      await record(findings, page, width, "vtx", "bias-focus");
+
+      await page.getByRole("button", { name: /Gain value/ }).first().click();
+      await record(findings, page, width, "vtx", "knob-edit");
+      await page.keyboard.press("Escape");
+
+      for (const family of FAMILIES) {
+        await chooseFamily(page, family.label);
+        await record(findings, page, width, family.id, "new-bank");
+        await loadBank(page, bankPaths.get(family.id)!);
+        await record(findings, page, width, family.id, "loaded-bank");
+        await exerciseTypes(page, family.id);
+        await record(findings, page, width, family.id, "effect-types");
+      }
+
+      await dropBank(page, "dropped.vx50gtvprog", bankBytes("vx50"));
+      const heading = await page.locator("header p").first().innerText();
+      if (!heading.includes("VX50 GTV")) {
+        findings.push({ width, family: "vx50", state: "drop", detail: `drop did not select VX50 GTV (${heading})` });
+      }
+      await dropBank(page, "notes.txt", new Uint8Array([1, 2, 3, 4]));
+      const error = await page.locator('p[role="alert"]').innerText();
+      if (!error.includes("not a Tone Room bank")) {
+        findings.push({ width, family: "vtx", state: "drop-bad", detail: `unsupported drop message was ${error}` });
+      }
+
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+    preview?.kill();
+  }
+
+  if (findings.length > 0) {
+    for (const finding of findings) {
+      console.log(`${finding.width}px ${finding.family} ${finding.state}: ${finding.detail}`);
+    }
+    console.log(`${findings.length} layout findings`);
+    process.exit(1);
+  }
+
+  console.log("0 layout findings");
+}
+
+void main();

@@ -22,6 +22,7 @@ import {
   type EffectKnob,
 } from "@/lib/amps";
 import { SUGGESTIONS, describeProgram, shapeTone } from "@/lib/tone";
+import { fixBank, formatIssue, validateBank, validateProgram, fixProgram } from "@/lib/limits";
 import {
   downloadName,
   parseVtx,
@@ -84,6 +85,7 @@ import { Cambridge50Panel } from "@/components/cambridge50-panel";
 import { AdioGtPanel } from "@/components/adio-gt-panel";
 import { AdioBsPanel } from "@/components/adio-bs-panel";
 import { cn } from "@/lib/utils";
+import { Choice } from "@/components/choice";
 import { Knob } from "@/components/knob";
 import { Button } from "@/components/ui/button";
 import {
@@ -242,7 +244,9 @@ export function Bench() {
     applyBank(
       {
         ...current,
-        programs: current.programs.map((item, itemIndex) => (itemIndex === index ? mutator(item) : item)),
+        programs: current.programs.map((item, itemIndex) =>
+          itemIndex === index ? fixProgram(familyRef.current, mutator(item)) : item,
+        ),
       },
       coalesce,
     );
@@ -292,11 +296,18 @@ export function Bench() {
         redo();
       }
     };
+    const preventFileNavigation = (event: DragEvent) => {
+      event.preventDefault();
+    };
     window.addEventListener("beforeunload", onLeave);
     window.addEventListener("keydown", onKey);
+    window.addEventListener("dragover", preventFileNavigation);
+    window.addEventListener("drop", preventFileNavigation);
     return () => {
       window.removeEventListener("beforeunload", onLeave);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("dragover", preventFileNavigation);
+      window.removeEventListener("drop", preventFileNavigation);
     };
   });
 
@@ -407,6 +418,24 @@ export function Bench() {
     else newBank();
   }
 
+  function onDroppedFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    if (files.length > 1) {
+      setStatus(null);
+      setError("Drop one Tone Room bank at a time.");
+      return;
+    }
+    const file = files[0];
+    if (!isSupportedBankName(file.name)) {
+      setStatus(null);
+      setError(
+        "That file is not a Tone Room bank this editor can open. Drop a .vtxprog, .vx50gtvprog, .vx2prog, .cam50prog, .agtprog, or .absprog file.",
+      );
+      return;
+    }
+    void onFile(file);
+  }
+
   async function onFile(file: File) {
     if (!confirmDiscard()) return;
     try {
@@ -457,8 +486,20 @@ export function Bench() {
     }
   }
 
+  function fixLimits() {
+    applyBank(fixBank(familyRef.current, bankRef.current));
+    setError(null);
+    setStatus("Out-of-range values were set to the nearest valid Tone Room values.");
+  }
+
   function download() {
     const current = bankRef.current;
+    const issues = validateBank(familyRef.current, current);
+    if (issues.length > 0) {
+      setStatus(null);
+      setError(formatIssue(issues[0]!));
+      return;
+    }
     try {
       const bytes =
         familyRef.current === "adio-bs"
@@ -532,7 +573,7 @@ export function Bench() {
       setError("That copied program belongs to the other amp family.");
       return;
     }
-    update(() => cloneProgram(copied));
+    update(() => fixProgram(familyRef.current, cloneProgram(copied)));
   }
 
   function resetSlot() {
@@ -563,7 +604,8 @@ export function Bench() {
 
   return (
     <div
-      className={cn("grille min-h-full", dragOver && "ring-2 ring-inset ring-[oklch(0.78_0.12_70)]")}
+      data-drop-root=""
+      className="grille relative min-h-full"
       onDragEnter={(event) => {
         event.preventDefault();
         setDragOver(true);
@@ -579,10 +621,16 @@ export function Bench() {
       onDrop={(event) => {
         event.preventDefault();
         setDragOver(false);
-        const file = event.dataTransfer.files?.[0];
-        if (file) void onFile(file);
+        onDroppedFiles(event.dataTransfer.files);
       }}
     >
+      {dragOver ? (
+        <div className="pointer-events-none fixed inset-0 z-40 grid place-items-center bg-[oklch(0.18_0.02_55_/_0.72)] p-6">
+          <p className="rounded-2xl border border-[oklch(0.78_0.12_70)] bg-[oklch(0.24_0.02_55)] px-6 py-5 text-center font-heading text-2xl text-[oklch(0.95_0.02_90)] shadow-lg">
+            Drop a Tone Room bank to open it
+          </p>
+        </div>
+      ) : null}
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -652,8 +700,8 @@ export function Bench() {
           <h2 className="font-heading text-xl text-[oklch(0.95_0.02_90)]">Open a Tone Room bank</h2>
           <p className="mt-2 max-w-3xl leading-relaxed text-[oklch(0.82_0.02_85)]">
             A Tone Room bank is the file VOX Tone Room saves for an amp’s user programs. Open a bank
-            you exported, or start a new empty bank for VT20X/VT40X/VT100X, VX50 GTV, VX II,
-            Cambridge50, Adio GT / Adio Air GT, or Adio BS / Adio Air BS.
+            you exported, drop one onto this page, or start a new empty bank for VT20X/VT40X/VT100X,
+            VX50 GTV, VX II, Cambridge50, Adio GT / Adio Air GT, or Adio BS / Adio Air BS.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" onClick={() => fileRef.current?.click()}>
@@ -689,6 +737,15 @@ export function Bench() {
           <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/15 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
             {error}
           </p>
+        ) : null}
+
+        {validateBank(family, bank).length > 0 ? (
+          <div className="rounded-lg border border-[oklch(0.72_0.12_75)] bg-black/25 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
+            <p>{formatIssue(validateBank(family, bank)[0]!)}</p>
+            <Button className="mt-2" size="sm" onClick={fixLimits}>
+              Fix to nearest valid value
+            </Button>
+          </div>
         ) : null}
 
         {status ? (
@@ -752,7 +809,7 @@ export function Bench() {
                 className={
                   bank.programs.length === 8
                     ? "grid grid-cols-2 gap-2 lg:grid-cols-4"
-                    : "flex gap-2 overflow-x-auto pb-1"
+                    : "flex gap-2 overflow-x-auto p-1"
                 }
               >
                 {bank.programs.map((item, index) => (
@@ -772,7 +829,12 @@ export function Bench() {
                     <span className="block text-[10px] tracking-[0.14em] uppercase opacity-70">
                       {familySlotLabel(family, index)}
                     </span>
-                    <span className="block truncate text-sm">{item.name || "Empty"}</span>
+                    <span className="block text-sm break-words">{item.name || "Empty"}</span>
+                    {validateProgram(family, item, index).length > 0 ? (
+                      <span className="mt-1 inline-block rounded-full bg-[oklch(0.72_0.12_75)] px-1.5 py-0.5 text-[10px] text-[oklch(0.2_0.02_55)]">
+                        Out of range
+                      </span>
+                    ) : null}
                   </button>
                 ))}
               </div>
@@ -885,7 +947,7 @@ export function Bench() {
                 <p className="mt-3 text-sm">{describeProgram(program)}</p>
 
                 <h3 className="mt-5 text-sm font-medium">Amp</h3>
-                <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_180px]">
+                <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(12.5rem,auto)_minmax(10rem,auto)]">
                   <Field label="Amp model">
                     <Select
                       value={String(program.params[2])}
@@ -1028,7 +1090,7 @@ export function Bench() {
                       Mix and time are on the amp. Pre delay, low damp, and high damp are
                       Tone Room controls. Pre delay tops out at 70.
                     </p>
-                    <div className="mt-3 grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+                    <div className="mt-3 grid items-end gap-3">
                       <Field label="Type" className={cn("min-w-0", (program.params[1] & REVERB_ENABLE) === 0 && "opacity-50")}>
                         <Choice
                           value={program.params[39]}
@@ -1074,6 +1136,13 @@ export function Bench() {
   );
 }
 
+const BANK_EXTENSIONS = [".vtxprog", ".vx50gtvprog", ".vx2prog", ".cam50prog", ".agtprog", ".absprog"];
+
+function isSupportedBankName(name: string): boolean {
+  const lower = name.toLowerCase();
+  return BANK_EXTENSIONS.some((extension) => lower.endsWith(extension));
+}
+
 function friendlyOpenError(caught: unknown): string {
   const detail = caught instanceof Error ? caught.message : "Could not open that file.";
   return `That file is not a Tone Room bank this editor can open. Export a .vtxprog, .vx50gtvprog, .vx2prog, .cam50prog, .agtprog, or .absprog file from Tone Room and try again. ${detail}`;
@@ -1085,62 +1154,6 @@ function Field({ label, children, className }: { label: string; children: ReactN
       <Label>{label}</Label>
       {children}
     </div>
-  );
-}
-
-function Choice({
-  value,
-  options,
-  onChange,
-}: {
-  value: number;
-  options: { id: number; name: string }[];
-  onChange: (value: number) => void;
-}) {
-  const known = options.some((option) => option.id === value);
-  const items = known ? options : [{ id: value, name: String(value) }, ...options];
-  if (known && options.length >= 2 && options.length <= 3) {
-    return (
-      <div role="group" className="flex rounded-lg border border-border bg-background p-0.5">
-        {options.map((option) => {
-          const selected = option.id === value;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={selected}
-              className={cn(
-                "min-w-0 flex-1 rounded-md px-2 py-1 text-xs focus-visible:ring-2 focus-visible:ring-ring",
-                selected ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
-              )}
-              onClick={() => onChange(option.id)}
-            >
-              {option.name}
-            </button>
-          );
-        })}
-      </div>
-    );
-  }
-  return (
-    <Select
-      value={String(value)}
-      items={items.map((option) => ({ value: String(option.id), label: option.name }))}
-      onValueChange={(next) => {
-        if (next != null) onChange(Number(next));
-      }}
-    >
-      <SelectTrigger className="w-full">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {items.map((option) => (
-          <SelectItem key={option.id} value={String(option.id)}>
-            {option.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
   );
 }
 
@@ -1172,7 +1185,7 @@ function EffectBlock({
           ? "On the amp’s effect selector."
           : "Tone Room type. The amp’s selector does not list it. A user program still plays it."}
       </p>
-      <div className="mt-3 grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="mt-3 grid items-end gap-3">
         <Field label="Type" className={cn("min-w-0", !enabled && "opacity-50")}>
           <Choice
             value={type}
@@ -1236,7 +1249,7 @@ function HelpDialog({ family }: { family: Family }) {
         >
           How the file works
         </DialogTrigger>
-        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="top-40 max-h-[calc(100vh-11rem)] translate-y-0 overflow-y-auto max-sm:top-60 max-sm:max-h-[calc(100vh-16rem)] sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>What an .absprog file is</DialogTitle>
             <DialogDescription>
@@ -1278,7 +1291,7 @@ function HelpDialog({ family }: { family: Family }) {
         >
           How the file works
         </DialogTrigger>
-        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="top-40 max-h-[calc(100vh-11rem)] translate-y-0 overflow-y-auto max-sm:top-60 max-sm:max-h-[calc(100vh-16rem)] sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>What a .agtprog file is</DialogTitle>
             <DialogDescription>
@@ -1322,7 +1335,7 @@ function HelpDialog({ family }: { family: Family }) {
         >
           How the file works
         </DialogTrigger>
-        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="top-40 max-h-[calc(100vh-11rem)] translate-y-0 overflow-y-auto max-sm:top-60 max-sm:max-h-[calc(100vh-16rem)] sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>What a .cam50prog file is</DialogTitle>
             <DialogDescription>
@@ -1366,7 +1379,7 @@ function HelpDialog({ family }: { family: Family }) {
         >
           How the file works
         </DialogTrigger>
-        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="top-40 max-h-[calc(100vh-11rem)] translate-y-0 overflow-y-auto max-sm:top-60 max-sm:max-h-[calc(100vh-16rem)] sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>What a .vx2prog file is</DialogTitle>
             <DialogDescription>
@@ -1409,7 +1422,7 @@ function HelpDialog({ family }: { family: Family }) {
         >
           How the file works
         </DialogTrigger>
-        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="top-40 max-h-[calc(100vh-11rem)] translate-y-0 overflow-y-auto max-sm:top-60 max-sm:max-h-[calc(100vh-16rem)] sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>What a .vx50gtvprog file is</DialogTitle>
             <DialogDescription>
@@ -1451,7 +1464,7 @@ function HelpDialog({ family }: { family: Family }) {
       >
         How the file works
       </DialogTrigger>
-      <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="top-40 max-h-[calc(100vh-11rem)] translate-y-0 overflow-y-auto max-sm:top-60 max-sm:max-h-[calc(100vh-16rem)] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>What a .vtxprog file is</DialogTitle>
           <DialogDescription>

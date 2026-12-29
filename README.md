@@ -20,7 +20,7 @@ Vtx Bench is a browser editor for VOX Tone Room program banks. It is for people 
 ## How to use
 
 1. In VOX Tone Room, export the program bank for your amp.
-2. Open [the live editor](https://dgluchowski.github.io/vox-vtxprog-editor/) and choose **Open file**, or drop the bank onto the page.
+2. Open [the live editor](https://dgluchowski.github.io/vox-vtxprog-editor/) and choose **Open file**, or drag the bank onto the page. The editor picks the matching amp family from the file.
 3. Pick a slot and edit the program. On a VT bank you can also describe the tone in words.
 4. Choose **Download bank** and save the file.
 5. Load that file back in Tone Room.
@@ -32,6 +32,8 @@ On 2026-12-28, all six families passed a reverse round-trip check: banks exporte
 ## Privacy
 
 Bank files stay in the browser. The editor reads and writes them on this device and does not upload them.
+
+The editor only writes values Tone Room itself writes.
 
 This project is not affiliated with VOX or Korg.
 

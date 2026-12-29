@@ -357,12 +357,14 @@ function ModelControls({
           label={synth ? "Frequency" : "Treble"}
           value={program.params[ADIO_BS_PARAM.treble] ?? 0}
           format={synth ? undefined : eqFormat}
+          unit={synth || !bipolar ? undefined : "bipolar"}
           onChange={(value) => setKnob(ADIO_BS_PARAM.treble, value)}
         />
         <Knob
           label={synth ? "Decay" : "Middle"}
           value={program.params[ADIO_BS_PARAM.middle] ?? 0}
           format={synth ? undefined : eqFormat}
+          unit={synth || !bipolar ? undefined : "bipolar"}
           onChange={(value) => setKnob(ADIO_BS_PARAM.middle, value)}
         />
         {showMidFreq ? (
@@ -393,6 +395,7 @@ function ModelControls({
           label={synth ? "Depth" : "Bass"}
           value={program.params[ADIO_BS_PARAM.bass] ?? 0}
           format={synth ? undefined : eqFormat}
+          unit={synth || !bipolar ? undefined : "bipolar"}
           onChange={(value) => setKnob(ADIO_BS_PARAM.bass, value)}
         />
         {showPresence ? (

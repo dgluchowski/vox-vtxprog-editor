@@ -10,7 +10,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "npm run check",
-    "check": "tsx scripts/check-vtx.ts && tsx scripts/check-vx50.ts && tsx scripts/check-vx2.ts && tsx scripts/check-cambridge50.ts && tsx scripts/check-adio-gt.ts && tsx scripts/check-adio-bs.ts"
+    "check": "tsx scripts/check-vtx.ts && tsx scripts/check-vx50.ts && tsx scripts/check-vx2.ts && tsx scripts/check-cambridge50.ts && tsx scripts/check-adio-gt.ts && tsx scripts/check-adio-bs.ts && tsx scripts/check-knob-value.ts && tsx scripts/check-limits.ts",
+    "check:layout": "tsx scripts/check-layout.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -28,8 +29,9 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "shadcn": "^4.22.0",
     "eslint-config-next": "16.4.2",
+    "playwright": "^1.66.1",
+    "shadcn": "^4.22.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"

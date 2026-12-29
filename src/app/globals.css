@@ -139,3 +139,20 @@
   outline: 2px solid oklch(0.78 0.12 70);
   outline-offset: 2px;
 }
+
+@keyframes knob-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+.knob-shake {
+  animation: knob-shake 0.28s ease-in-out;
+}
