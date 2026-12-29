@@ -118,8 +118,8 @@ export function Knob({
           <circle cx="32" cy="32" r="3" className="fill-[oklch(0.9_0.03_90)]" />
         </svg>
       </div>
-      <span className="font-mono text-[11px] text-card-foreground tabular-nums">{shown}</span>
-      <span className="text-center text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+      <span className="font-mono text-xs text-card-foreground tabular-nums">{shown}</span>
+      <span className="max-w-full truncate text-center text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
         {label}
       </span>
       <Slider

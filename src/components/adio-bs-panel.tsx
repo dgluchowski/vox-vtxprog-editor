@@ -51,9 +51,10 @@ export function AdioBsPanel({
   }
 
   return (
-    <div className="rounded-2xl bg-card p-4 text-card-foreground shadow-lg sm:p-5">
+    <div>
       <p className="text-sm">{describeAdioBsProgram(program)}</p>
-      <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
+      <h3 className="mt-5 text-sm font-medium">Amp</h3>
+      <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
         <div className="space-y-1.5">
           <Label>Amp model</Label>
           <Select

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="382" viewBox="0 0 960 382" role="img" aria-label=".vtxprog program byte map (62 bytes)">
+  <rect width="100%" height="100%" fill="#f7f1e6"/>
+  <text x="16" y="24" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#2a2118">.vtxprog program byte map (62 bytes)</text>
+  <rect x="16.0" y="56" width="236.4" height="64" rx="4" fill="#8a5a32"/>
+  <text x="134.7" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">name</text>
+  <text x="134.7" y="102" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">0–15</text>
+  <rect x="253.4" y="56" width="13.8" height="64" rx="4" fill="#2f6b4f"/>
+  <text x="260.8" y="50" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9" fill="#2a2118">16</text>
+  <rect x="268.3" y="56" width="13.8" height="64" rx="4" fill="#9a3412"/>
+  <text x="275.7" y="50" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9" fill="#2a2118">17</text>
+  <rect x="283.1" y="56" width="191.9" height="64" rx="4" fill="#2f6b4f"/>
+  <text x="379.5" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">amp</text>
+  <text x="379.5" y="102" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">18–30</text>
+  <rect x="476.0" y="56" width="117.7" height="64" rx="4" fill="#2f5278"/>
+  <text x="535.4" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">pedal 1</text>
+  <text x="535.4" y="102" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">31–38</text>
+  <rect x="594.7" y="56" width="117.7" height="64" rx="4" fill="#5b4578"/>
+  <text x="654.1" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">pedal 2</text>
+  <text x="654.1" y="102" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">39–46</text>
+  <rect x="713.4" y="56" width="117.7" height="64" rx="4" fill="#9ca3af"/>
+  <text x="772.8" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">unassigned</text>
+  <text x="772.8" y="102" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">47–54</text>
+  <rect x="832.1" y="56" width="88.0" height="64" rx="4" fill="#7a4334"/>
+  <text x="876.6" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">reverb</text>
+  <text x="876.6" y="102" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">55–60</text>
+  <rect x="921.2" y="56" width="13.8" height="64" rx="4" fill="#9ca3af"/>
+  <text x="928.6" y="50" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9" fill="#2a2118">61</text>
+  <text x="16" y="138" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#5c5348">byte 0</text>
+  <text x="936" y="138" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#5c5348">byte 61</text>
+  <rect x="16" y="160" width="12" height="12" rx="2" fill="#8a5a32"/>
+  <text x="32" y="171" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#2a2118">name</text>
+  <rect x="106" y="160" width="12" height="12" rx="2" fill="#2f6b4f"/>
+  <text x="122" y="171" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#2a2118">amp</text>
+  <rect x="196" y="160" width="12" height="12" rx="2" fill="#9a3412"/>
+  <text x="212" y="171" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#2a2118">flags</text>
+  <rect x="286" y="160" width="12" height="12" rx="2" fill="#2f5278"/>
+  <text x="302" y="171" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#2a2118">fx1</text>
+  <rect x="376" y="160" width="12" height="12" rx="2" fill="#5b4578"/>
+  <text x="392" y="171" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#2a2118">fx2</text>
+  <rect x="466" y="160" width="12" height="12" rx="2" fill="#9ca3af"/>
+  <text x="482" y="171" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#2a2118">unassigned</text>
+  <rect x="556" y="160" width="12" height="12" rx="2" fill="#7a4334"/>
+  <text x="572" y="171" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#2a2118">reverb</text>
+  <text x="16" y="188" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#2a2118">Program bytes</text>
+  <rect x="16" y="202" width="10" height="10" rx="2" fill="#8a5a32"/>
+  <text x="32" y="214" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">0–15 (16 bytes): name</text>
+  <rect x="16" y="220" width="10" height="10" rx="2" fill="#2f6b4f"/>
+  <text x="32" y="232" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">16 (1 byte): NR</text>
+  <rect x="16" y="238" width="10" height="10" rx="2" fill="#9a3412"/>
+  <text x="32" y="250" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">17 (1 byte): flags</text>
+  <rect x="16" y="256" width="10" height="10" rx="2" fill="#2f6b4f"/>
+  <text x="32" y="268" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">18–30 (13 bytes): amp</text>
+  <rect x="16" y="274" width="10" height="10" rx="2" fill="#2f5278"/>
+  <text x="32" y="286" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">31–38 (8 bytes): pedal 1</text>
+  <rect x="16" y="292" width="10" height="10" rx="2" fill="#5b4578"/>
+  <text x="32" y="304" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">39–46 (8 bytes): pedal 2</text>
+  <rect x="16" y="310" width="10" height="10" rx="2" fill="#9ca3af"/>
+  <text x="32" y="322" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">47–54 (8 bytes): unassigned</text>
+  <rect x="16" y="328" width="10" height="10" rx="2" fill="#7a4334"/>
+  <text x="32" y="340" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">55–60 (6 bytes): reverb</text>
+  <rect x="16" y="346" width="10" height="10" rx="2" fill="#9ca3af"/>
+  <text x="32" y="358" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">61 (1 byte): unassigned</text>
+</svg>

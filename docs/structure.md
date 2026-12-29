@@ -1,7 +1,10 @@
 # Project structure
 
 ```
-README.md                 Measured layout of the VT .vtxprog bank
+README.md                 Project overview and how to use the editor
+docs/README.md            Format index and how the formats were mapped
+docs/images/              Editor screenshot and format diagrams
+docs/vtx.md               Measured layout of the VT .vtxprog bank
 docs/format.md            Parameter spec
 docs/vx50gtv.md           VX50 GTV parameter spec
 docs/vx2.md               VX II parameter spec
@@ -36,4 +39,4 @@ scripts/preview.mjs       Static preview for npm start
 package.json              npm run dev, build, start, lint, test, check, typecheck
 ```
 
-`AMP_PARAM` and `withKnob` in `src/lib/amps.ts` are the indexes the bench writes. The same map is written up in [format.md](format.md) and [README.md](../README.md). The VX50 GTV indexes are in `src/lib/vx50.ts` and [vx50gtv.md](vx50gtv.md). The VX II indexes are in `src/lib/vx2.ts` and [vx2.md](vx2.md). The Cambridge50 indexes are in `src/lib/cambridge50.ts` and [cambridge50.md](cambridge50.md). The Adio GT indexes are in `src/lib/adio-gt.ts` and [adio-gt.md](adio-gt.md). The Adio BS indexes are in `src/lib/adio-bs.ts` and [adio-bs.md](adio-bs.md).
+`AMP_PARAM` and `withKnob` in `src/lib/amps.ts` are the indexes the bench writes. The same map is written up in [format.md](format.md) and [vtx.md](vtx.md). The VX50 GTV indexes are in `src/lib/vx50.ts` and [vx50gtv.md](vx50gtv.md). The VX II indexes are in `src/lib/vx2.ts` and [vx2.md](vx2.md). The Cambridge50 indexes are in `src/lib/cambridge50.ts` and [cambridge50.md](cambridge50.md). The Adio GT indexes are in `src/lib/adio-gt.ts` and [adio-gt.md](adio-gt.md). The Adio BS indexes are in `src/lib/adio-bs.ts` and [adio-bs.md](adio-bs.md).

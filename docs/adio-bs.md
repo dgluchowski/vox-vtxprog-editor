@@ -18,6 +18,70 @@ An eight-program bank is 528 bytes.
 
 Parameter indexes below are into the 46-byte block. Parameter N is program byte 16+N.
 
+## Diagrams
+
+Offsets below match `src/lib/adio-bs.ts`. Parameter N is program byte 16+N.
+
+### File layout
+
+![.absprog file layout: 12-byte magic, 20-byte pad, then 62-byte programs](images/abs-file.svg)
+
+### Program byte map
+
+![.absprog program byte map with name, amp, flags, FX1, FX2, and unassigned ranges](images/abs-program.svg)
+
+| Program bytes | Parameter | Section |
+| --- | --- | --- |
+| 0–15 | — | Name, space-padded |
+| 16 | 0 | Amp: NR sens |
+| 17 | 1 | Enable flags |
+| 18–28 | 2–12 | Amp controls |
+| 29–30 | 13–14 | Unassigned |
+| 31–37 | 15–21 | FX1 |
+| 38 | 22 | Unassigned |
+| 39–46 | 23–30 | FX2 |
+| 47–61 | 31–45 | Unassigned |
+
+This format has no separate reverb section. Reverb types live in FX2.
+
+### Enable bits
+
+Parameter 1 is program byte 17. FX1 on adds 2 and FX2 on adds 4.
+
+![.absprog parameter 1 bits: FX1 and FX2 enables](images/abs-flags.svg)
+
+### Worked hex example
+
+`scripts/check-adio-bs.ts` writes `blankAdioBsProgram("Blank")`. The file is 94 bytes:
+
+```
+0000  41 42 53 50 52 4f 47 31 30 30 30 20 00 00 00 00
+0010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0020  42 6c 61 6e 6b 20 20 20 20 20 20 20 20 20 20 20
+0030  00 00 17 32 32 32 32 32 00 01 01 00 00 00 00 04
+0040  19 5a 32 00 00 00 00 01 40 01 3b 32 16 00 00 00
+0050  00 00 00 00 00 00 00 00 00 00 00 00 00 00
+```
+
+| Bytes | Field | Stored | Meaning |
+| --- | --- | --- | --- |
+| 0–11 | Magic | `ABSPROG1000 ` | Constant header, including the trailing space |
+| 12–31 | Pad | 20 zeros | Unassigned pad |
+| 32–47 | Name | `Blank` + spaces | 16-byte name |
+| 48 | Param 0 | `00` | NR sens off |
+| 49 | Param 1 | `00` | FX1 and FX2 off |
+| 50 | Param 2 | `17` (23) | Classic Normal |
+| 51–55 | Params 3–7 | `32 32 32 32 32` | Gain 5.0, classic EQ 0.0, volume 5.0 |
+| 56–60 | Params 8–12 | `00 01 01 00 00` | Presence/tone byte 0, MID FREQ 320, ULTRA HI off |
+| 61–62 | Params 13–14 | `00 00` | Unassigned |
+| 63 | Param 15 | `04` | FX1 Stereo Chorus |
+| 64–69 | Params 16–21 | `19 5a 32 00 00 00` | Speed 25, depth 90, mix 50 |
+| 70 | Param 22 | `00` | Unassigned |
+| 71 | Param 23 | `01` | FX2 A.Dly |
+| 72–73 | Params 24–25 | `40 01` | Time 320 ms |
+| 74–78 | Params 26–30 | `3b 32 16 00 00` | Feedback 59, mix 50, high damp 22 |
+| 79–93 | Params 31–45 | zeros | Unassigned |
+
 ## Scales
 
 A 0–10 knob is stored times ten, so 5.0 is 50 and 10.0 is 100. On Classic Bright, Classic Normal, Slap, Rock 1, Modern, Deep, and Flat, treble, middle, and bass are a −10.0 to +10.0 control: stored 0 shows −10.0, stored 50 shows 0.0, and stored 100 shows 10.0. Rock 2, the synths, and the guitar models show those same bytes as 0.0 to 10.0.

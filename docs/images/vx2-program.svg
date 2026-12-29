@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="292" viewBox="0 0 960 292" role="img" aria-label=".vx2prog program byte map (30 bytes)">
+  <rect width="100%" height="100%" fill="#f7f1e6"/>
+  <text x="16" y="24" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#2a2118">.vx2prog program byte map (30 bytes)</text>
+  <rect x="16.0" y="56" width="489.7" height="64" rx="4" fill="#8a5a32"/>
+  <text x="261.3" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">name</text>
+  <text x="261.3" y="102" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">0–15</text>
+  <rect x="506.7" y="56" width="213.7" height="64" rx="4" fill="#2f6b4f"/>
+  <text x="614.0" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">amp</text>
+  <text x="614.0" y="102" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">16–22</text>
+  <rect x="721.3" y="56" width="91.0" height="64" rx="4" fill="#2f5278"/>
+  <text x="767.3" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">modulation</text>
+  <text x="767.3" y="102" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">23–25</text>
+  <rect x="813.3" y="56" width="121.7" height="64" rx="4" fill="#5b4578"/>
+  <text x="874.7" y="84" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">delay/reverb</text>
+  <text x="874.7" y="102" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">26–29</text>
+  <text x="16" y="138" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#5c5348">byte 0</text>
+  <text x="936" y="138" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#5c5348">byte 29</text>
+  <rect x="16" y="160" width="12" height="12" rx="2" fill="#8a5a32"/>
+  <text x="32" y="171" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#2a2118">name</text>
+  <rect x="106" y="160" width="12" height="12" rx="2" fill="#2f6b4f"/>
+  <text x="122" y="171" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#2a2118">amp</text>
+  <rect x="196" y="160" width="12" height="12" rx="2" fill="#2f5278"/>
+  <text x="212" y="171" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#2a2118">mod</text>
+  <rect x="286" y="160" width="12" height="12" rx="2" fill="#5b4578"/>
+  <text x="302" y="171" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#2a2118">delay</text>
+  <text x="16" y="188" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#2a2118">Program bytes</text>
+  <rect x="16" y="202" width="10" height="10" rx="2" fill="#8a5a32"/>
+  <text x="32" y="214" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">0–15 (16 bytes): name</text>
+  <rect x="16" y="220" width="10" height="10" rx="2" fill="#2f6b4f"/>
+  <text x="32" y="232" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">16–22 (7 bytes): amp</text>
+  <rect x="16" y="238" width="10" height="10" rx="2" fill="#2f5278"/>
+  <text x="32" y="250" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">23–25 (3 bytes): modulation</text>
+  <rect x="16" y="256" width="10" height="10" rx="2" fill="#5b4578"/>
+  <text x="32" y="268" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">26–29 (4 bytes): delay/reverb</text>
+</svg>

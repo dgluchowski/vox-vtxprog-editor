@@ -23,7 +23,6 @@ import {
 } from "@/lib/amps";
 import { SUGGESTIONS, describeProgram, shapeTone } from "@/lib/tone";
 import {
-  VtxError,
   downloadName,
   parseVtx,
   sanitizeProgramName,
@@ -36,7 +35,6 @@ import {
   type Program,
 } from "@/lib/vtx";
 import {
-  Vx50Error,
   bankFamily,
   blankVx50Program,
   parseVx50,
@@ -46,7 +44,6 @@ import {
   writeVx50,
 } from "@/lib/vx50";
 import {
-  Vx2Error,
   blankVx2Program,
   parseVx2,
   sanitizeVx2Name,
@@ -55,7 +52,6 @@ import {
   writeVx2,
 } from "@/lib/vx2";
 import {
-  Cambridge50Error,
   blankCambridge50Program,
   cambridge50DownloadName,
   cambridge50SlotLabel,
@@ -65,7 +61,6 @@ import {
   writeCambridge50,
 } from "@/lib/cambridge50";
 import {
-  AdioGtError,
   adioGtDownloadName,
   adioGtSlotLabel,
   blankAdioGtProgram,
@@ -75,7 +70,6 @@ import {
   writeAdioGt,
 } from "@/lib/adio-gt";
 import {
-  AdioBsError,
   adioBsDownloadName,
   adioBsSlotLabel,
   blankAdioBsProgram,
@@ -191,6 +185,7 @@ export function Bench() {
     "Eight empty slots. Write a tone into the channel you want to keep.",
   ]);
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
@@ -323,6 +318,7 @@ export function Bench() {
     setFileName(name);
     setNotes([note]);
     setError(null);
+    setStatus(null);
     setCanUndo(false);
     setCanRedo(false);
     setDirty(false);
@@ -456,17 +452,8 @@ export function Bench() {
       const noun = count === 1 ? "program" : "programs";
       replaceBank(parsed, file.name, `Opened ${file.name}. ${count} ${noun}.`);
     } catch (caught) {
-      setError(
-        caught instanceof VtxError ||
-        caught instanceof Vx50Error ||
-        caught instanceof Vx2Error ||
-        caught instanceof Cambridge50Error ||
-        caught instanceof AdioGtError ||
-        caught instanceof AdioBsError ||
-        caught instanceof Error
-          ? caught.message
-          : "Could not open that file.",
-      );
+      setStatus(null);
+      setError(friendlyOpenError(caught));
     }
   }
 
@@ -510,7 +497,21 @@ export function Bench() {
       savedRef.current = fingerprint(current);
       setDirty(false);
       setError(null);
+      setStatus(`Saved ${
+        familyRef.current === "adio-bs"
+          ? adioBsDownloadName(fileName)
+          : familyRef.current === "adio-gt"
+            ? adioGtDownloadName(fileName)
+            : familyRef.current === "cambridge50"
+              ? cambridge50DownloadName(fileName)
+              : familyRef.current === "vx2"
+                ? vx2DownloadName(fileName)
+                : familyRef.current === "vx50"
+                  ? vx50DownloadName(fileName)
+                  : downloadName(fileName)
+      }. Load that file in Tone Room.`);
     } catch (caught) {
+      setStatus(null);
       setError(caught instanceof Error ? caught.message : "Could not write the file.");
     }
   }
@@ -602,43 +603,21 @@ export function Bench() {
               Vtx Bench
             </h1>
             <p className="mt-1 max-w-xl text-sm text-[oklch(0.82_0.02_85)]">
-              {family === "adio-bs" ? (
-                <>
-                  Edit one Adio BS or Adio Air BS program and save an
-                  <span className="font-mono"> .absprog </span>
-                  Tone Room can open.
-                </>
-              ) : family === "adio-gt" ? (
-                <>
-                  Edit one Adio GT or Adio Air GT program and save a
-                  <span className="font-mono"> .agtprog </span>
-                  Tone Room can open.
-                </>
-              ) : family === "cambridge50" ? (
-                <>
-                  Edit one Cambridge50 program and save a
-                  <span className="font-mono"> .cam50prog </span>
-                  Tone Room can open.
-                </>
-              ) : family === "vx2" ? (
-                <>
-                  Edit one VX II program and save a
-                  <span className="font-mono"> .vx2prog </span>
-                  Tone Room can open.
-                </>
-              ) : family === "vx50" ? (
-                <>
-                  Edit one VX50 GTV program and save a
-                  <span className="font-mono"> .vx50gtvprog </span>
-                  Tone Room can open.
-                </>
-              ) : (
-                <>
-                  Describe a tone. The bench rewrites one program in the bank and saves a
-                  <span className="font-mono"> .vtxprog </span>
-                  Tone Room can open.
-                </>
-              )}
+              Edit Tone Room banks in the browser and save a file Tone Room can open.
+            </p>
+            <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+              <a
+                className="text-[oklch(0.86_0.06_75)] underline-offset-4 hover:underline"
+                href="https://github.com/dgluchowski/vox-vtxprog-editor"
+              >
+                GitHub
+              </a>
+              <a
+                className="text-[oklch(0.86_0.06_75)] underline-offset-4 hover:underline"
+                href="https://github.com/dgluchowski/vox-vtxprog-editor/blob/main/docs/README.md"
+              >
+                Format docs
+              </a>
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -669,17 +648,35 @@ export function Bench() {
           </div>
         </header>
 
+        <section className="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm text-[oklch(0.9_0.02_90)]">
+          <h2 className="font-heading text-xl text-[oklch(0.95_0.02_90)]">Open a Tone Room bank</h2>
+          <p className="mt-2 max-w-3xl leading-relaxed text-[oklch(0.82_0.02_85)]">
+            A Tone Room bank is the file VOX Tone Room saves for an amp’s user programs. Open a bank
+            you exported, or start a new empty bank for VT20X/VT40X/VT100X, VX50 GTV, VX II,
+            Cambridge50, Adio GT / Adio Air GT, or Adio BS / Adio Air BS.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button size="sm" onClick={() => fileRef.current?.click()}>
+              Open file
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => newFamilyBank(family)}>
+              Start with empty slots
+            </Button>
+          </div>
+        </section>
+
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <p className="shrink-0 text-[11px] tracking-[0.16em] text-[oklch(0.78_0.04_80)] uppercase">
-            New bank
+            Amp family
           </p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Start a new bank for an amp family">
             {NEW_BANKS.map((item) => (
               <Button
                 key={item.id}
                 variant={family === item.id ? "default" : "secondary"}
                 size="sm"
                 aria-label={`New ${item.label} bank`}
+                aria-pressed={family === item.id}
                 onClick={() => newFamilyBank(item.id)}
               >
                 {item.label}
@@ -689,8 +686,14 @@ export function Bench() {
         </div>
 
         {error ? (
-          <p className="rounded-lg border border-destructive/40 bg-destructive/15 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
+          <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/15 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
             {error}
+          </p>
+        ) : null}
+
+        {status ? (
+          <p role="status" className="rounded-lg border border-[oklch(0.72_0.12_75)] bg-black/25 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
+            {status}
           </p>
         ) : null}
 
@@ -757,9 +760,10 @@ export function Bench() {
                     key={index}
                     type="button"
                     onClick={() => setActive(index)}
+                    aria-pressed={index === activeIndex}
                     className={`${
                       bank.programs.length === 8 ? "min-w-0" : "min-w-36 shrink-0"
-                    } rounded-xl border px-3 py-2 text-left ${
+                    } rounded-xl border px-3 py-2 text-left focus-visible:ring-2 focus-visible:ring-[oklch(0.78_0.12_70)] ${
                       index === activeIndex
                         ? "border-[oklch(0.62_0.14_35)] bg-card text-card-foreground"
                         : "border-white/10 bg-black/20 text-[oklch(0.9_0.02_90)]"
@@ -780,6 +784,7 @@ export function Bench() {
                     <Input
                       id="program-name"
                       value={program.name}
+                      placeholder="Empty"
                       maxLength={16}
                       onChange={(event) =>
                         update(
@@ -879,7 +884,8 @@ export function Bench() {
                 <>
                 <p className="mt-3 text-sm">{describeProgram(program)}</p>
 
-                <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_180px]">
+                <h3 className="mt-5 text-sm font-medium">Amp</h3>
+                <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_180px]">
                   <Field label="Amp model">
                     <Select
                       value={String(program.params[2])}
@@ -1059,13 +1065,18 @@ export function Bench() {
             </section>
           </div>
 
-        <footer className="text-xs leading-relaxed text-[oklch(0.75_0.02_80)]">
-          Vtx Bench is not affiliated with VOX or Korg. Open your own Tone Room bank, or start
-          from the eight empty slots.
+        <footer className="text-xs leading-relaxed text-[oklch(0.78_0.02_80)]">
+          Vtx Bench is not affiliated with VOX or Korg. Bank files stay in this browser. Open your
+          own Tone Room bank, or start from the eight empty slots.
         </footer>
       </div>
     </div>
   );
+}
+
+function friendlyOpenError(caught: unknown): string {
+  const detail = caught instanceof Error ? caught.message : "Could not open that file.";
+  return `That file is not a Tone Room bank this editor can open. Export a .vtxprog, .vx50gtvprog, .vx2prog, .cam50prog, .agtprog, or .absprog file from Tone Room and try again. ${detail}`;
 }
 
 function Field({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
@@ -1099,7 +1110,7 @@ function Choice({
               type="button"
               aria-pressed={selected}
               className={cn(
-                "min-w-0 flex-1 rounded-md px-2 py-1 text-xs",
+                "min-w-0 flex-1 rounded-md px-2 py-1 text-xs focus-visible:ring-2 focus-visible:ring-ring",
                 selected ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
               )}
               onClick={() => onChange(option.id)}
