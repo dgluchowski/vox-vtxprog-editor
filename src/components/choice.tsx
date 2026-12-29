@@ -55,8 +55,8 @@ export function Choice({
         if (next != null) onChange(Number(next));
       }}
     >
-      <SelectTrigger className="w-full min-w-0">
-        <SelectValue />
+      <SelectTrigger className="h-auto min-h-8 w-full min-w-0 *:data-[slot=select-value]:whitespace-normal *:data-[slot=select-value]:break-words">
+        <SelectValue className="whitespace-normal" />
       </SelectTrigger>
       <SelectContent>
         {items.map((option) => (

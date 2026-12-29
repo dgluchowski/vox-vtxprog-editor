@@ -7,7 +7,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, type Page } from "playwright";
-import { PEDAL1, PEDAL2 } from "../src/lib/amps";
+import { PEDAL1, PEDAL2, pedalLabel } from "../src/lib/amps";
 import { ADIO_BS_FX1, ADIO_BS_FX2 } from "../src/lib/adio-bs";
 import { ADIO_GT_FX1, ADIO_GT_FX2 } from "../src/lib/adio-gt";
 import { CAMBRIDGE50_DELAY, CAMBRIDGE50_MODULATION } from "../src/lib/cambridge50";
@@ -165,14 +165,27 @@ async function record(findings: Finding[], page: Page, width: number, family: st
   for (const detail of details) findings.push({ width, family, state, detail });
 }
 
+async function closeOpenLayer(page: Page) {
+  const blocking = page.locator("[data-base-ui-inert], [data-slot='select-content'][data-open], [data-slot='dialog-content'][data-open]");
+  if ((await blocking.count()) > 0) {
+    await page.keyboard.press("Escape");
+  }
+  await page.waitForFunction(() => {
+    const inert = document.querySelector("[data-base-ui-inert]");
+    const openSelect = document.querySelector("[data-slot='select-content'][data-open]");
+    const openDialog = document.querySelector("[data-slot='dialog-content'][data-open], [role='dialog'][data-open]");
+    return !inert && !openSelect && !openDialog;
+  });
+}
+
 async function chooseFamily(page: Page, label: string) {
-  page.once("dialog", (dialog) => dialog.accept());
+  await closeOpenLayer(page);
   await page.getByRole("button", { name: `New ${label} bank`, exact: true }).click();
   await page.waitForTimeout(80);
 }
 
 async function loadBank(page: Page, path: string) {
-  page.once("dialog", (dialog) => dialog.accept());
+  await closeOpenLayer(page);
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Open file" }).first().click();
   await (await chooser).setFiles(path);
@@ -180,51 +193,49 @@ async function loadBank(page: Page, path: string) {
 }
 
 async function selectType(page: Page, index: number, option: string) {
-  await page.keyboard.press("Escape");
+  await closeOpenLayer(page);
   const boxes = page.getByRole("combobox");
   const count = await boxes.count();
-  if (index >= count) return;
+  if (index >= count) {
+    throw new Error(`No combobox ${index} for ${option}.`);
+  }
   await boxes.nth(index).click();
   const item = page.getByRole("option", { name: option, exact: true }).last();
-  if (await item.count()) {
-    await item.click();
-  }
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(30);
+  await item.click();
+  await closeOpenLayer(page);
 }
 
 async function exerciseTypes(page: Page, family: (typeof FAMILIES)[number]["id"]) {
   if (family === "vtx") {
-    for (const effect of PEDAL1) await selectType(page, 1, effect.name);
-    for (const effect of PEDAL2) await selectType(page, 2, effect.name);
+    for (const effect of PEDAL1) await selectType(page, 2, pedalLabel("pedal1", effect.id));
+    for (const effect of PEDAL2) await selectType(page, 3, pedalLabel("pedal2", effect.id));
     return;
   }
   if (family === "vx50") {
-    for (const effect of VX50_MODULATION) await selectType(page, 1, effect.name);
-    for (const effect of VX50_DELAY) await selectType(page, 2, effect.name);
+    for (const effect of VX50_MODULATION) await selectType(page, 2, effect.name);
+    for (const effect of VX50_DELAY) await selectType(page, 3, effect.name);
     return;
   }
   if (family === "vx2") {
-    for (const effect of VX2_MODULATION) await selectType(page, 1, effect.name);
-    for (const effect of VX2_DELAY) await selectType(page, 2, effect.name);
+    for (const effect of VX2_MODULATION) await selectType(page, 2, effect.name);
+    for (const effect of VX2_DELAY) await selectType(page, 3, effect.name);
     return;
   }
   if (family === "cambridge50") {
-    for (const effect of CAMBRIDGE50_MODULATION) await selectType(page, 1, effect.name);
-    for (const effect of CAMBRIDGE50_DELAY) await selectType(page, 2, effect.name);
+    for (const effect of CAMBRIDGE50_MODULATION) await selectType(page, 2, effect.name);
+    for (const effect of CAMBRIDGE50_DELAY) await selectType(page, 3, effect.name);
     return;
   }
   if (family === "adio-gt") {
-    for (const effect of ADIO_GT_FX1) await selectType(page, 2, effect.name);
-    for (const effect of ADIO_GT_FX2) await selectType(page, 3, effect.name);
+    for (const effect of ADIO_GT_FX1) await selectType(page, 3, effect.name);
+    for (const effect of ADIO_GT_FX2) await selectType(page, 4, effect.name);
     return;
   }
-  for (const effect of ADIO_BS_FX1) await selectType(page, 2, effect.name);
-  for (const effect of ADIO_BS_FX2) await selectType(page, 3, effect.name);
+  for (const effect of ADIO_BS_FX1) await selectType(page, 4, effect.name);
+  for (const effect of ADIO_BS_FX2) await selectType(page, 5, effect.name);
 }
 
 async function dropBank(page: Page, name: string, bytes: Uint8Array) {
-  page.once("dialog", (dialog) => dialog.accept());
   await page.evaluate(
     ({ name: fileName, data }) => {
       const file = new File([new Uint8Array(data)], fileName);
@@ -256,18 +267,21 @@ async function main() {
     for (const width of WIDTHS) {
       const context = await browser.newContext({ viewport: { width, height: width < 500 ? 844 : 900 } });
       const page = await context.newPage();
+      page.on("dialog", (dialog) => dialog.accept());
       await page.goto(BASE, { waitUntil: "networkidle" });
       await record(findings, page, width, "vtx", "first-run");
 
       await page.getByRole("button", { name: "How the file works" }).click();
       await record(findings, page, width, "vtx", "help-dialog");
       await page.keyboard.press("Escape");
+      await closeOpenLayer(page);
 
-      const amp = page.getByRole("combobox").first();
+      const amp = page.getByRole("combobox").nth(1);
       if (await amp.count()) {
         await amp.click();
         await record(findings, page, width, "vtx", "amp-menu");
         await page.keyboard.press("Escape");
+        await closeOpenLayer(page);
       }
 
       await page.getByRole("button", { name: "Standard" }).focus();

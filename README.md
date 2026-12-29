@@ -25,6 +25,10 @@ Vtx Bench is a browser editor for VOX Tone Room program banks. It is for people 
 4. Choose **Download bank** and save the file.
 5. Load that file back in Tone Room.
 
+## If something goes wrong
+
+If an amp needs its factory programs restored, use the factory reset in that amp’s owner’s manual. VT20X, VT40X, and VT100X: hold CH1 and CH4 while powering on, then hold BANK for 2 seconds. VX50 GTV, VX II, and Cambridge50: hold PROGRAM while powering on, then hold PROGRAM for 2 seconds. Adio GT, Adio Air GT, Adio BS, and Adio Air BS: hold USER PROGRAMS 1 and USER PROGRAMS 4 while powering on, then hold BANK/MANUAL for 2 seconds.
+
 ## Validation
 
 On 2026-12-28, all six families passed a reverse round-trip check: banks exported from this editor were opened in VOX Tone Room 1.4.0 (under headless Wine), every edited control matched, and every Tone Room re-save was byte-for-byte identical (0 byte diffs).
