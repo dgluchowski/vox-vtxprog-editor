@@ -127,7 +127,7 @@ export function Knob({
     return () => window.clearTimeout(timer);
   }, [shake]);
 
-  const valueClass = `font-mono text-xs text-card-foreground tabular-nums ${shake ? "knob-shake" : ""}`;
+  const valueClass = `knob-value font-mono text-xs text-card-foreground tabular-nums ${shake ? "knob-shake" : ""}`;
 
   return (
     <label
@@ -155,19 +155,38 @@ export function Knob({
         onKeyDown={onKeyDown}
       >
         <svg viewBox="0 0 64 64" className="size-16" aria-hidden="true">
-          <circle cx="32" cy="32" r="26" className="fill-[oklch(0.3_0.03_50)]" />
-          <circle cx="32" cy="32" r="22" className="fill-[oklch(0.22_0.02_45)]" />
+          <g className="knob-ticks">
+            {Array.from({ length: 11 }, (_, index) => {
+              const tick = -135 + index * 27;
+              return (
+                <line
+                  key={tick}
+                  x1="32"
+                  y1="5"
+                  x2="32"
+                  y2="8.5"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  className="text-[var(--shell-kicker)]"
+                  transform={`rotate(${tick} 32 32)`}
+                />
+              );
+            })}
+          </g>
+          <circle cx="32" cy="32" r="26" className="knob-outer" />
+          <circle cx="32" cy="32" r="24.2" className="knob-metal" />
+          <circle cx="32" cy="32" r="22" className="knob-inner" />
           <line
             x1="32"
             y1="32"
             x2="32"
             y2="14"
-            className="stroke-[oklch(0.78_0.12_70)]"
+            className="knob-pointer"
             strokeWidth="3"
             strokeLinecap="round"
             transform={`rotate(${angle} 32 32)`}
           />
-          <circle cx="32" cy="32" r="3" className="fill-[oklch(0.9_0.03_90)]" />
+          <circle cx="32" cy="32" r="3" className="knob-cap" />
         </svg>
       </div>
       {editing ? (

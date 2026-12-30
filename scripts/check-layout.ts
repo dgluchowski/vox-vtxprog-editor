@@ -20,7 +20,12 @@ import { blankProgram, writeVtx } from "../src/lib/vtx";
 import { blankVx2Program, writeVx2 } from "../src/lib/vx2";
 import { blankVx50Program, writeVx50 } from "../src/lib/vx50";
 
-const BASE = "http://127.0.0.1:4179/vox-vtxprog-editor/";
+const LOOK = process.env.LOOK;
+const THEME = process.env.THEME;
+const BASE =
+  LOOK === "a" || LOOK === "b" || LOOK === "c"
+    ? `http://127.0.0.1:4179/vox-vtxprog-editor/?look=${LOOK}${LOOK === "c" && THEME === "dark" ? "&theme=dark" : LOOK === "c" ? "&theme=light" : ""}`
+    : "http://127.0.0.1:4179/vox-vtxprog-editor/";
 const WIDTHS = [1440, 1280, 1024, 768, 390, 360];
 const FAMILIES = [
   { id: "vtx", label: "VT20/VT40", file: "layout.vtxprog" },

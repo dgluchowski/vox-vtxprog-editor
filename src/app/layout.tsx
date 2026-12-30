@@ -49,12 +49,18 @@ export const metadata: Metadata = {
   },
 };
 
+const lookBoot = `(function(){try{var p=new URLSearchParams(location.search);var look=p.get("look");var root=document.documentElement;if(look==="a"||look==="b"||look==="c"){root.setAttribute("data-look",look);}if(look==="c"){var theme=p.get("theme")==="dark"?"dark":"light";root.setAttribute("data-theme",theme);if(theme==="dark")root.classList.add("dark");root.style.colorScheme=theme;}}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: lookBoot }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
