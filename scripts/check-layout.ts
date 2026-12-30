@@ -165,17 +165,57 @@ async function record(findings: Finding[], page: Page, width: number, family: st
   for (const detail of details) findings.push({ width, family, state, detail });
 }
 
+const LAYER_OPEN = `(() => {
+  const visible = (el) => {
+    if (!(el instanceof HTMLElement)) return false;
+    if (el.closest("[hidden]")) return false;
+    const style = getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden") return false;
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  };
+  if (document.querySelector("[aria-haspopup][aria-expanded='true']")) return true;
+  for (const el of Array.from(document.querySelectorAll("[data-slot='select-content'], [data-slot='dialog-content'], [role='dialog']"))) {
+    if (visible(el)) return true;
+  }
+  for (const el of Array.from(document.querySelectorAll("[data-base-ui-inert]"))) {
+    if (visible(el)) return true;
+  }
+  return false;
+})()`;
+
+const LAYER_CLOSED = `(() => {
+  const visible = (el) => {
+    if (!(el instanceof HTMLElement)) return false;
+    if (el.closest("[hidden]")) return false;
+    const style = getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden") return false;
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  };
+  if (document.querySelector("[aria-haspopup][aria-expanded='true']")) return false;
+  for (const el of Array.from(document.querySelectorAll("[data-slot='select-content'], [data-slot='dialog-content'], [role='dialog']"))) {
+    if (visible(el)) return false;
+  }
+  for (const el of Array.from(document.querySelectorAll("[data-base-ui-inert]"))) {
+    if (visible(el)) return false;
+  }
+  return true;
+})()`;
+
+async function waitForLayerOpen(page: Page, slot: "select-content" | "dialog-content") {
+  await page.locator(`[data-slot='${slot}'][data-open]`).waitFor({ state: "visible" });
+}
+
+async function waitForLayerClosed(page: Page) {
+  await page.waitForFunction(LAYER_CLOSED);
+}
+
 async function closeOpenLayer(page: Page) {
-  const blocking = page.locator("[data-base-ui-inert], [data-slot='select-content'][data-open], [data-slot='dialog-content'][data-open]");
-  if ((await blocking.count()) > 0) {
+  if (await page.evaluate(LAYER_OPEN)) {
     await page.keyboard.press("Escape");
   }
-  await page.waitForFunction(() => {
-    const inert = document.querySelector("[data-base-ui-inert]");
-    const openSelect = document.querySelector("[data-slot='select-content'][data-open]");
-    const openDialog = document.querySelector("[data-slot='dialog-content'][data-open], [role='dialog'][data-open]");
-    return !inert && !openSelect && !openDialog;
-  });
+  await waitForLayerClosed(page);
 }
 
 async function chooseFamily(page: Page, label: string) {
@@ -200,9 +240,10 @@ async function selectType(page: Page, index: number, option: string) {
     throw new Error(`No combobox ${index} for ${option}.`);
   }
   await boxes.nth(index).click();
-  const item = page.getByRole("option", { name: option, exact: true }).last();
+  await waitForLayerOpen(page, "select-content");
+  const item = page.locator("[data-slot='select-content'][data-open]").getByRole("option", { name: option, exact: true });
   await item.click();
-  await closeOpenLayer(page);
+  await waitForLayerClosed(page);
 }
 
 async function exerciseTypes(page: Page, family: (typeof FAMILIES)[number]["id"]) {
@@ -272,15 +313,15 @@ async function main() {
       await record(findings, page, width, "vtx", "first-run");
 
       await page.getByRole("button", { name: "How the file works" }).click();
+      await waitForLayerOpen(page, "dialog-content");
       await record(findings, page, width, "vtx", "help-dialog");
-      await page.keyboard.press("Escape");
       await closeOpenLayer(page);
 
       const amp = page.getByRole("combobox").nth(1);
       if (await amp.count()) {
         await amp.click();
+        await waitForLayerOpen(page, "select-content");
         await record(findings, page, width, "vtx", "amp-menu");
-        await page.keyboard.press("Escape");
         await closeOpenLayer(page);
       }
 
