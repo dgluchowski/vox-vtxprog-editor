@@ -18,13 +18,60 @@ An eight-program bank is 272 bytes.
 
 Parameter indexes below are into the 14-byte block.
 
+## Diagrams
+
+Offsets below match `src/lib/vx50.ts`. Parameter N is program byte 16+N. This format has no packed flag byte: effect type 0 is off.
+
+### File layout
+
+![.vx50gtvprog file layout: 12-byte magic, 20-byte pad, then 30-byte programs](images/vx50-file.svg)
+
+### Program byte map
+
+![.vx50gtvprog program byte map with name, amp, modulation, and delay/reverb ranges](images/vx50-program.svg)
+
+| Program bytes | Parameter | Section |
+| --- | --- | --- |
+| 0–15 | — | Name, space-padded |
+| 16–22 | 0–6 | Amp: NR, volume, model, gain, treble, middle, bass |
+| 23–25 | 7–9 | Modulation / FX: type and little-endian speed |
+| 26–29 | 10–13 | Delay / reverb: type, mix, and little-endian time |
+
+No program byte is unassigned. The 20-byte header pad is unassigned.
+
+### Worked hex example
+
+`scripts/check-vx50.ts` writes `blankVx50Program("Blank")`. The file is 62 bytes:
+
+```
+0000  56 58 35 30 47 54 56 50 52 4f 47 20 00 00 00 00
+0010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0020  42 6c 61 6e 6b 20 20 20 20 20 20 20 20 20 20 20
+0030  10 32 03 32 32 32 32 00 00 00 00 00 28 00
+```
+
+| Bytes | Field | Stored | Meaning |
+| --- | --- | --- | --- |
+| 0–11 | Magic | `VX50GTVPROG ` | Constant header |
+| 12–31 | Pad | 20 zeros | Unassigned pad |
+| 32–47 | Name | `Blank` + spaces | 16-byte name |
+| 48 | Param 0 | `10` (16) | NR 1.6 |
+| 49 | Param 1 | `32` (50) | Volume 5.0 |
+| 50 | Param 2 | `03` | VOX AC30 (id 3) |
+| 51–54 | Params 3–6 | `32 32 32 32` | Gain, treble, middle, bass at 5.0 |
+| 55 | Param 7 | `00` | Modulation off |
+| 56–57 | Params 8–9 | `00 00` | Modulation speed 0 |
+| 58 | Param 10 | `00` | Delay/reverb off |
+| 59 | Param 11 | `00` | Mix 0.0 |
+| 60–61 | Params 12–13 | `28 00` | Time 40 ms |
+
 ## Scales
 
 A 0–10 knob is stored times ten, so 5.0 is 50 and 10.0 is 100. Effect types are ids. Type 0 is off.
 
 Modulation speed is an unsigned little-endian millihertz count in two bytes. 0.200 Hz is 200 and 0. 0.300 Hz is 44 and 1. 1.000 Hz is 232 and 3. 1.576 Hz is 40 and 6. 2.188 Hz is 140 and 8. 5.000 Hz is 136 and 19. 7.000 Hz is 88 and 27. 9.000 Hz is 40 and 35. 10.000 Hz is 16 and 39.
 
-Chorus speed reached 7.000 Hz. Flanger reached 5.000 Hz. Org Phase reached 9.000 Hz. Twin Trem reached 10.000 Hz. Dragging a speed knob to its floor turned that effect off in the saves that tried it, so the floor of each speed range is not recorded here. Turning modulation off stores type 0 and speed 0.
+A clamp test drove each speed knob to both ends and wrote the slot. Chorus reached 0.300 Hz and 7.000 Hz. Flanger reached 0.100 Hz and 5.000 Hz. Org Phase reached 0.150 Hz and 9.000 Hz. Twin Trem reached 2.500 Hz and 10.000 Hz. The earlier mapping saves turned the effect off when a speed knob was dragged to the floor, so those saves did not record the floors. Turning modulation off stores type 0 and speed 0.
 
 Delay and reverb time is an unsigned little-endian millisecond count. 40 ms is 40 and 0. 328 ms is 72 and 1. 632 ms is 120 and 2. 1110 ms is 86 and 4.
 
@@ -65,7 +112,7 @@ Selecting a model in Tone Room also loads that model’s preset name, knobs, and
 
 Selecting Chorus from off writes speed 300. Flanger writes 200. Org Phase writes 1000. Twin Trem writes 5000. Turning modulation off writes type 0 and speed 0. Selecting a delay or reverb type from off writes the type byte and leaves mix and time as they are. On the blank program those leftovers are mix 0 and time 40 ms.
 
-Spring mix reached 0 and 100. Spring time reached 40 ms and 1110 ms.
+Spring mix reached 0 and 100. Spring time reached 40 ms and 1110 ms. A clamp test drove A.Delay, Tape Echo, Spring, and Hall to 40 ms and 1110 ms.
 
 ## Blank program
 

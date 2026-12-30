@@ -47,9 +47,10 @@ export function Cambridge50Panel({
   }
 
   return (
-    <div className="rounded-2xl bg-card p-4 text-card-foreground shadow-lg sm:p-5">
+    <div>
       <p className="text-sm">{describeCambridge50Program(program)}</p>
-      <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
+      <h3 className="mt-5 text-sm font-medium">Amp</h3>
+      <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
         <div className="space-y-1.5">
           <Label>Amp model</Label>
           <Select
@@ -93,8 +94,7 @@ export function Cambridge50Panel({
           <h3 className="text-sm font-medium">Modulation</h3>
           <p className="mt-1 text-xs text-muted-foreground">
             Chorus, flanger, org phase, and twin trem. Speed is little-endian millihertz.
-            Selecting a type writes that type’s default speed. Turning modulation off writes
-            speed 0.300 Hz.
+            Selecting a type writes that type’s default speed. Turning modulation off writes speed 0.300 Hz.
           </p>
           <div className="mt-3 space-y-1.5">
             <Label>Type</Label>

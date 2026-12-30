@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="166" viewBox="0 0 700 166" role="img" aria-label=".vx50gtvprog file layout">
+  <rect width="100%" height="100%" fill="#f7f1e6"/>
+  <text x="16" y="24" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#2a2118">.vx50gtvprog file layout</text>
+  <rect x="16" y="56" width="168" height="52" rx="6" fill="#3d4c63"/>
+  <text x="100.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#fff">magic VX50GTVPROG␠</text>
+  <text x="100.0" y="96" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">bytes 0–11</text>
+  <text x="100.0" y="126" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#5c5348">12 bytes</text>
+  <rect x="192" y="56" width="90" height="52" rx="6" fill="#6b7280"/>
+  <text x="237.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fff">pad</text>
+  <text x="237.0" y="96" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">bytes 12–31</text>
+  <text x="237.0" y="126" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#5c5348">20 bytes</text>
+  <rect x="290" y="56" width="150" height="52" rx="6" fill="#2f6b4f"/>
+  <text x="365.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fff">program 0</text>
+  <text x="365.0" y="96" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">bytes 32–61</text>
+  <text x="365.0" y="126" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#5c5348">30 bytes</text>
+  <rect x="448" y="56" width="150" height="52" rx="6" fill="#2f6b4f"/>
+  <text x="523.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fff">program 1</text>
+  <text x="523.0" y="96" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">bytes 62–91</text>
+  <text x="523.0" y="126" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#5c5348">30 bytes</text>
+  <rect x="606" y="56" width="70" height="52" rx="6" fill="#9ca3af"/>
+  <text x="641.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fff">…</text>
+  <text x="641.0" y="96" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">N programs</text>
+  <text x="641.0" y="126" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#5c5348">30 × N</text>
+  <text x="16" y="150" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">File length = 32 + 30 × N. Program count N = (file length − 32) / 30.</text>
+</svg>

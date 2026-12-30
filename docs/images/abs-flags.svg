@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="888" height="174" viewBox="0 0 888 174" role="img" aria-label=".absprog parameter 1 enable bits (program byte 17)">
+  <rect width="100%" height="100%" fill="#f7f1e6"/>
+  <text x="16" y="24" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#2a2118">.absprog parameter 1 enable bits (program byte 17)</text>
+  <rect x="16" y="56" width="100" height="70" rx="6" fill="#9ca3af"/>
+  <text x="66.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fff">bit 7</text>
+  <text x="66.0" y="98" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">unused</text>
+  <text x="66.0" y="114" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">+128</text>
+  <rect x="124" y="56" width="100" height="70" rx="6" fill="#9ca3af"/>
+  <text x="174.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fff">bit 6</text>
+  <text x="174.0" y="98" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">unused</text>
+  <text x="174.0" y="114" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">+64</text>
+  <rect x="232" y="56" width="100" height="70" rx="6" fill="#9ca3af"/>
+  <text x="282.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fff">bit 5</text>
+  <text x="282.0" y="98" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">unused</text>
+  <text x="282.0" y="114" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">+32</text>
+  <rect x="340" y="56" width="100" height="70" rx="6" fill="#9ca3af"/>
+  <text x="390.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fff">bit 4</text>
+  <text x="390.0" y="98" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">unused</text>
+  <text x="390.0" y="114" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">+16</text>
+  <rect x="448" y="56" width="100" height="70" rx="6" fill="#9ca3af"/>
+  <text x="498.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fff">bit 3</text>
+  <text x="498.0" y="98" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">unused</text>
+  <text x="498.0" y="114" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">+8</text>
+  <rect x="556" y="56" width="100" height="70" rx="6" fill="#9a3412"/>
+  <text x="606.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fff">bit 2</text>
+  <text x="606.0" y="98" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">FX2 on</text>
+  <text x="606.0" y="114" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">+4</text>
+  <rect x="664" y="56" width="100" height="70" rx="6" fill="#9a3412"/>
+  <text x="714.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fff">bit 1</text>
+  <text x="714.0" y="98" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">FX1 on</text>
+  <text x="714.0" y="114" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">+2</text>
+  <rect x="772" y="56" width="100" height="70" rx="6" fill="#9ca3af"/>
+  <text x="822.0" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#fff">bit 0</text>
+  <text x="822.0" y="98" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#fff">unused</text>
+  <text x="822.0" y="114" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#f3efe6">+1</text>
+  <text x="16" y="154" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#2a2118">A set bit adds its mask to the stored byte. Unused bits stayed 0 in the saves.</text>
+</svg>

@@ -18,6 +18,53 @@ An eight-program bank is 272 bytes.
 
 Parameter indexes below are into the 14-byte block.
 
+## Diagrams
+
+Offsets below match `src/lib/vx2.ts`. Parameter N is program byte 16+N. This format has no packed flag byte: effect type 0 is off.
+
+### File layout
+
+![.vx2prog file layout: 12-byte magic, 20-byte pad, then 30-byte programs](images/vx2-file.svg)
+
+### Program byte map
+
+![.vx2prog program byte map with name, amp, modulation, and delay/reverb ranges](images/vx2-program.svg)
+
+| Program bytes | Parameter | Section |
+| --- | --- | --- |
+| 0–15 | — | Name, space-padded |
+| 16–22 | 0–6 | Amp: NR, volume, model, gain, treble, middle, bass |
+| 23–25 | 7–9 | Modulation / FX: type and little-endian speed |
+| 26–29 | 10–13 | Delay / reverb: type, mix, and little-endian time |
+
+No program byte is unassigned. The 20-byte header pad is unassigned.
+
+### Worked hex example
+
+`scripts/check-vx2.ts` writes `blankVx2Program("Vx2")`. The file is 62 bytes:
+
+```
+0000  56 58 32 50 52 4f 47 31 30 30 30 20 00 00 00 00
+0010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0020  56 78 32 20 20 20 20 20 20 20 20 20 20 20 20 20
+0030  10 32 04 32 32 32 32 00 00 00 00 00 28 00
+```
+
+| Bytes | Field | Stored | Meaning |
+| --- | --- | --- | --- |
+| 0–11 | Magic | `VX2PROG1000 ` | Constant header |
+| 12–31 | Pad | 20 zeros | Unassigned pad |
+| 32–47 | Name | `Vx2` + spaces | 16-byte name |
+| 48 | Param 0 | `10` (16) | NR 1.6 |
+| 49 | Param 1 | `32` (50) | Volume 5.0 |
+| 50 | Param 2 | `04` | VOX AC30 (id 4) |
+| 51–54 | Params 3–6 | `32 32 32 32` | Gain, treble, middle, bass at 5.0 |
+| 55 | Param 7 | `00` | Modulation off |
+| 56–57 | Params 8–9 | `00 00` | Modulation speed 0 |
+| 58 | Param 10 | `00` | Delay/reverb off |
+| 59 | Param 11 | `00` | Mix 0.0 |
+| 60–61 | Params 12–13 | `28 00` | Time 40 ms |
+
 ## Scales
 
 A 0–10 knob is stored times ten, so 5.0 is 50 and 10.0 is 100. Effect types are ids. Type 0 is off.
@@ -65,7 +112,7 @@ Selecting a model in Tone Room also loads that model’s preset name, knobs, and
 
 Selecting Chorus from off writes speed 300. Flanger writes 100. Org Phase writes 150. Twin Trem writes 2500. A blank program with modulation off stores type 0 and speed 0. Selecting a delay or reverb type from off writes the type byte and leaves mix and time as they are. On the blank program those leftovers are mix 0 and time 40 ms.
 
-Spring mix reached 0 and 100. Spring time reached 40 ms and 1110 ms. A.Delay, Tape Echo, and Hall also reached 1110 ms.
+Spring mix reached 0 and 100. Spring time reached 40 ms and 1110 ms. A clamp test drove A.Delay, Tape Echo, Spring, and Hall to 40 ms and 1110 ms.
 
 ## Blank program
 

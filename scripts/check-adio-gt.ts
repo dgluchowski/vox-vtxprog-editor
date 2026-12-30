@@ -136,8 +136,10 @@ function assertEffectBytes() {
   }
   const trem = setAdioGtFx1Type(blankAdioGtProgram(), 12);
   if (trem.params[ADIO_GT_PARAM.fx1Type] !== 12) throw new Error("Twin Trem type.");
+  if (trem.params[ADIO_GT_PARAM.fx1Speed] !== 50) throw new Error("Twin Trem speed floor.");
   const harmonic = setAdioGtFx1Type(blankAdioGtProgram(), 13);
   if (harmonic.params[ADIO_GT_PARAM.fx1Type] !== 13) throw new Error("Harmonic Trem type.");
+  if (harmonic.params[ADIO_GT_PARAM.fx1Speed] !== 50) throw new Error("Harmonic Trem speed floor.");
 
   const hall = setAdioGtFx2Type(blankAdioGtProgram(), 5);
   if (hall.params[ADIO_GT_PARAM.fx2Type] !== 5) throw new Error("Hall type.");
@@ -151,8 +153,10 @@ function assertEffectBytes() {
   if (readAdioGtPair(room.params, ADIO_GT_PARAM.fx2Time) !== 320) {
     throw new Error("Room clamp should keep 320 ms.");
   }
-  const roomFloor = setAdioGtTime(room, 195);
-  if (readAdioGtPair(roomFloor.params, ADIO_GT_PARAM.fx2Time) !== 195) throw new Error("Room 195 ms.");
+  const roomFloor = setAdioGtTime(room, 130);
+  if (readAdioGtPair(roomFloor.params, ADIO_GT_PARAM.fx2Time) !== 130) throw new Error("Room 130 ms.");
+  const roomBelow = setAdioGtTime(room, 129);
+  if (readAdioGtPair(roomBelow.params, ADIO_GT_PARAM.fx2Time) !== 130) throw new Error("Room below 130 ms.");
   const spring = setAdioGtFx2Type(blankAdioGtProgram(), 6);
   if (readAdioGtPair(spring.params, ADIO_GT_PARAM.fx2Time) !== 460) {
     throw new Error("Spring clamp from 320 ms.");

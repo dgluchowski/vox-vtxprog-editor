@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, type KeyboardEvent, type PointerEvent, type WheelEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type WheelEvent } from "react";
 import { Slider } from "@/components/ui/slider";
+import { inferKnobUnit, parseKnobInput, type KnobUnit } from "@/lib/knob-value";
 
 export function Knob({
   label,
@@ -10,6 +11,7 @@ export function Knob({
   max = 100,
   defaultValue,
   format,
+  unit,
   onChange,
 }: {
   label: string;
@@ -18,6 +20,7 @@ export function Knob({
   max?: number;
   defaultValue?: number;
   format?: (value: number) => string;
+  unit?: KnobUnit;
   onChange: (value: number) => void;
 }) {
   const clamped = Math.min(max, Math.max(min, value));
@@ -30,6 +33,10 @@ export function Knob({
       : String(clamped);
   const resetTo = defaultValue ?? Math.round((min + max) / 2);
   const drag = useRef<{ y: number; value: number } | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(shown);
+  const [shake, setShake] = useState(false);
 
   function clamp(next: number) {
     return Math.min(max, Math.max(min, Math.round(next)));
@@ -62,7 +69,35 @@ export function Knob({
     drag.current = null;
   }
 
+  function startEdit() {
+    setDraft(shown);
+    setEditing(true);
+  }
+
+  function cancelEdit() {
+    setEditing(false);
+    setDraft(shown);
+  }
+
+  function commitEdit() {
+    const parsedUnit = unit ?? inferKnobUnit({ min, max, shown });
+    const parsed = parseKnobInput(draft, parsedUnit, min, max);
+    if (!parsed.ok) {
+      setShake(true);
+      setDraft(shown);
+      setEditing(false);
+      return;
+    }
+    setEditing(false);
+    if (parsed.value !== clamped) onChange(parsed.value);
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Enter" || event.key === "F2") {
+      event.preventDefault();
+      startEdit();
+      return;
+    }
     if (event.key === "ArrowUp" || event.key === "ArrowRight") {
       event.preventDefault();
       onChange(clamp(clamped + stepSize(!event.shiftKey)));
@@ -78,6 +113,22 @@ export function Knob({
     }
   }
 
+  useEffect(() => {
+    if (!editing) return;
+    const input = inputRef.current;
+    if (!input) return;
+    input.focus();
+    input.select();
+  }, [editing]);
+
+  useEffect(() => {
+    if (!shake) return;
+    const timer = window.setTimeout(() => setShake(false), 280);
+    return () => window.clearTimeout(timer);
+  }, [shake]);
+
+  const valueClass = `font-mono text-xs text-card-foreground tabular-nums ${shake ? "knob-shake" : ""}`;
+
   return (
     <label
       className="flex min-w-0 flex-col items-center gap-1"
@@ -90,6 +141,7 @@ export function Knob({
         role="slider"
         tabIndex={0}
         aria-label={label}
+        title={label}
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={clamped}
@@ -118,8 +170,47 @@ export function Knob({
           <circle cx="32" cy="32" r="3" className="fill-[oklch(0.9_0.03_90)]" />
         </svg>
       </div>
-      <span className="font-mono text-[11px] text-card-foreground tabular-nums">{shown}</span>
-      <span className="text-center text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+      {editing ? (
+        <input
+          ref={inputRef}
+          value={draft}
+          inputMode="decimal"
+          aria-label={`${label} value`}
+          title="Click to type a value"
+          className={`${valueClass} w-[7ch] appearance-none border-0 bg-transparent p-0 text-center leading-none outline-none`}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commitEdit}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              commitEdit();
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              cancelEdit();
+            }
+            event.stopPropagation();
+          }}
+          onClick={(event) => event.stopPropagation()}
+        />
+      ) : (
+        <button
+          type="button"
+          title="Click to type a value"
+          aria-label={`${label} value ${shown}. Click to type a value`}
+          className={`${valueClass} cursor-text appearance-none border-0 bg-transparent p-0 leading-none`}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            startEdit();
+          }}
+        >
+          {shown}
+        </button>
+      )}
+      <span
+        title={label}
+        className="max-w-full text-center text-[11px] leading-tight font-medium tracking-[0.04em] break-words text-muted-foreground uppercase"
+      >
         {label}
       </span>
       <Slider

@@ -18,9 +18,35 @@ const fraunces = Fraunces({
   subsets: ["latin"],
 });
 
+const title = "Vtx Bench";
+const description =
+  "Edit VOX Tone Room program banks in the browser for VT20X, VT40X, VT100X, VX50 GTV, VX II, Cambridge50, Adio GT, and Adio BS.";
+
 export const metadata: Metadata = {
-  title: "Vtx Bench",
-  description: "Edit VOX Tone Room .vtxprog, .vx50gtvprog, .vx2prog, .cam50prog, .agtprog, and .absprog banks.",
+  metadataBase: new URL("https://dgluchowski.github.io/vox-vtxprog-editor/"),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    url: "https://dgluchowski.github.io/vox-vtxprog-editor/",
+    siteName: title,
+    type: "website",
+    images: [
+      {
+        url: "https://dgluchowski.github.io/vox-vtxprog-editor/og.png",
+        width: 1440,
+        height: 900,
+        alt: "Vtx Bench editor showing a VT program bank",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["https://dgluchowski.github.io/vox-vtxprog-editor/og.png"],
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

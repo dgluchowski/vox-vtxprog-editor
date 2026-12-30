@@ -37,15 +37,18 @@ export function Vx50Panel({
   const delayType = program.params[VX50_PARAM.delayType] ?? 0;
   const speed = readVx50Pair(program.params, VX50_PARAM.modSpeed);
   const time = readVx50Pair(program.params, VX50_PARAM.time);
+  const speedMin = modType === 1 ? 300 : modType === 2 ? 100 : modType === 3 ? 150 : modType === 4 ? 2500 : 0;
+  const speedMax = modType === 1 ? 7000 : modType === 2 ? 5000 : modType === 3 ? 9000 : modType === 4 ? 10000 : 0;
 
   function setKnob(index: number, value: number) {
     onProgram(setVx50Param(program, index, value), true);
   }
 
   return (
-    <div className="rounded-2xl bg-card p-4 text-card-foreground shadow-lg sm:p-5">
+    <div>
       <p className="text-sm">{describeVx50Program(program)}</p>
-      <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
+      <h3 className="mt-5 text-sm font-medium">Amp</h3>
+      <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
         <div className="space-y-1.5">
           <Label>Amp model</Label>
           <Select
@@ -115,8 +118,8 @@ export function Vx50Panel({
           <div className="mt-3">
             <Knob
               label="Speed"
-              min={0}
-              max={10000}
+              min={speedMin}
+              max={speedMax}
               value={speed}
               format={(next) => `${(next / 1000).toFixed(3)} Hz`}
               onChange={(value) =>

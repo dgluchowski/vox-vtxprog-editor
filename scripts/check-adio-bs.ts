@@ -27,6 +27,7 @@ import {
   readAdioBsPair,
   sanitizeAdioBsName,
   setAdioBsEnable,
+  setAdioBsFx1Type,
   setAdioBsFx2,
   setAdioBsParam,
   writeAdioBs,
@@ -133,6 +134,12 @@ function assertEffectBytes() {
   program = setAdioBsParam(program, ADIO_BS_PARAM.fx1Type, 9);
   program = setAdioBsParam(program, ADIO_BS_PARAM.fx1Mix, 0);
   if (program.params[ADIO_BS_PARAM.fx1Mix] !== 0) throw new Error("Small Phase resonance off.");
+  const trem = setAdioBsFx1Type(blankAdioBsProgram(), 12);
+  if (trem.params[ADIO_BS_PARAM.fx1Type] !== 12 || trem.params[ADIO_BS_PARAM.fx1Speed] !== 50) {
+    throw new Error("Twin Trem speed floor.");
+  }
+  const harmonic = setAdioBsFx1Type(blankAdioBsProgram(), 13);
+  if (harmonic.params[ADIO_BS_PARAM.fx1Speed] !== 50) throw new Error("Harmonic Trem speed floor.");
 
   const tape = setAdioBsFx2(blankAdioBsProgram(), 0);
   if (tape.params[ADIO_BS_PARAM.fx2Type] !== 0) throw new Error("Tape type.");

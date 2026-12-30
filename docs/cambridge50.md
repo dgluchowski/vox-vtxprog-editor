@@ -18,6 +18,53 @@ An eight-program bank is 272 bytes.
 
 Parameter indexes below are into the 14-byte block.
 
+## Diagrams
+
+Offsets below match `src/lib/cambridge50.ts`. Parameter N is program byte 16+N. This format has no packed flag byte: effect type 0 is off.
+
+### File layout
+
+![.cam50prog file layout: 12-byte magic, 20-byte pad, then 30-byte programs](images/cam50-file.svg)
+
+### Program byte map
+
+![.cam50prog program byte map with name, amp, modulation, and delay/reverb ranges](images/cam50-program.svg)
+
+| Program bytes | Parameter | Section |
+| --- | --- | --- |
+| 0–15 | — | Name, space-padded |
+| 16–22 | 0–6 | Amp: NR, volume, model, gain, treble, middle, bass |
+| 23–25 | 7–9 | Modulation / FX: type and little-endian speed |
+| 26–29 | 10–13 | Delay / reverb: type, mix, and little-endian time |
+
+No program byte is unassigned. The 20-byte header pad is unassigned.
+
+### Worked hex example
+
+`scripts/check-cambridge50.ts` writes `{ name: "Cafe Tone", params: [...CAMBRIDGE50_BLANK_PARAMS] }`. The file is 62 bytes:
+
+```
+0000  43 41 4d 42 52 47 35 30 50 52 4f 47 00 00 00 00
+0010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0020  43 61 66 65 20 54 6f 6e 65 20 20 20 20 20 20 20
+0030  10 32 03 32 32 32 32 00 00 00 00 00 28 00
+```
+
+| Bytes | Field | Stored | Meaning |
+| --- | --- | --- | --- |
+| 0–11 | Magic | `CAMBRG50PROG` | Constant header |
+| 12–31 | Pad | 20 zeros | Unassigned pad |
+| 32–47 | Name | `Cafe Tone` + spaces | 16-byte name |
+| 48 | Param 0 | `10` (16) | NR 1.6 |
+| 49 | Param 1 | `32` (50) | Volume 5.0 |
+| 50 | Param 2 | `03` | VOX AC30 (id 3) |
+| 51–54 | Params 3–6 | `32 32 32 32` | Gain, treble, middle, bass at 5.0 |
+| 55 | Param 7 | `00` | Modulation off |
+| 56–57 | Params 8–9 | `00 00` | Modulation speed 0 |
+| 58 | Param 10 | `00` | Delay/reverb off |
+| 59 | Param 11 | `00` | Mix 0.0 |
+| 60–61 | Params 12–13 | `28 00` | Time 40 ms |
+
 ## Scales
 
 A 0–10 knob is stored times ten, so 5.0 is 50 and 10.0 is 100. NR uses that same scale: 0.0 stores 0 and 10.0 stores 100. Effect types are ids. Type 0 is off.
@@ -26,7 +73,7 @@ Modulation speed is an unsigned little-endian millihertz count in two bytes. 0.1
 
 Chorus speed reached 0.300 Hz and 7.000 Hz. Flanger reached 0.100 Hz and 5.000 Hz. Org Phase reached 0.150 Hz and 9.000 Hz. Twin Trem reached 2.500 Hz and 10.000 Hz. Scrolling a speed knob to its floor left the effect on.
 
-Delay and reverb time is an unsigned little-endian millisecond count. 40 ms is 40 and 0. 400 ms is 144 and 1. 610 ms is 98 and 2. 632 ms is 120 and 2. 800 ms is 32 and 3. 1110 ms is 86 and 4. A.Delay, Tape Echo, Spring, and Hall each reached 40 ms and 1110 ms.
+Delay and reverb time is an unsigned little-endian millisecond count. 40 ms is 40 and 0. 400 ms is 144 and 1. 610 ms is 98 and 2. 632 ms is 120 and 2. 800 ms is 32 and 3. 1110 ms is 86 and 4. A.Delay, Tape Echo, Spring, and Hall each reached 40 ms and 1110 ms. A clamp test wrote those same ends after each time knob was driven.
 
 ## Amp model (parameter 2)
 

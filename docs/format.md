@@ -1,6 +1,6 @@
 # `.vtxprog` format
 
-Scope: Tone Room banks for the VT20X, VT40X, and VT100X. The VX50 GTV bank is in [vx50gtv.md](vx50gtv.md). The VX II bank is in [vx2.md](vx2.md). The Cambridge50 bank is in [cambridge50.md](cambridge50.md). The Adio GT and Adio Air GT bank is in [adio-gt.md](adio-gt.md). The Adio BS and Adio Air BS bank is in [adio-bs.md](adio-bs.md). The editor writes this map. Knob names are the Tone Room labels from the single-variable saves.
+Scope: Tone Room banks for the VT20X, VT40X, and VT100X. The measured VT layout is in [vtx.md](vtx.md). The VX50 GTV bank is in [vx50gtv.md](vx50gtv.md). The VX II bank is in [vx2.md](vx2.md). The Cambridge50 bank is in [cambridge50.md](cambridge50.md). The Adio GT and Adio Air GT bank is in [adio-gt.md](adio-gt.md). The Adio BS and Adio Air BS bank is in [adio-bs.md](adio-bs.md). The editor writes this map. Knob names are the Tone Room labels from the single-variable saves.
 
 ## File layout
 
@@ -13,6 +13,70 @@ Scope: Tone Room banks for the VT20X, VT40X, and VT100X. The VX50 GTV bank is in
 The name is space-padded. On load, trailing spaces and null bytes are stripped and embedded null bytes are removed. The editor keeps characters in the printable ASCII range and stores at most 16 of them. The name field shows that same text. The amp’s user bank is eight programs. A file can carry more, and the editor keeps them.
 
 Parameter indexes below are into the 46-byte block.
+
+## Diagrams
+
+Offsets below match `src/lib/vtx.ts` and `src/lib/amps.ts`. Parameter N is program byte 16+N.
+
+### File layout
+
+![.vtxprog file layout: 12-byte magic, 20-byte pad, then 62-byte programs](images/vtx-file.svg)
+
+### Program byte map
+
+![.vtxprog program byte map with name, amp, flags, pedals, reverb, and unassigned ranges](images/vtx-program.svg)
+
+| Program bytes | Parameter | Section |
+| --- | --- | --- |
+| 0–15 | — | Name, space-padded |
+| 16 | 0 | Amp: noise reduction |
+| 17 | 1 | Enable flags |
+| 18–30 | 2–14 | Amp: model, knobs, switches, bias, class |
+| 31–38 | 15–22 | Pedal 1 |
+| 39–46 | 23–30 | Pedal 2 |
+| 47–54 | 31–38 | Unassigned |
+| 55–60 | 39–44 | Reverb |
+| 61 | 45 | Unassigned |
+
+### Enable bits
+
+Parameter 1 is program byte 17. Pedal 1 on adds 2, pedal 2 on adds 4, and reverb on adds 16.
+
+![.vtxprog parameter 1 bits: pedal 1, pedal 2, and reverb enables](images/vtx-flags.svg)
+
+### Worked hex example
+
+`scripts/check-vtx.ts` writes `blankProgram("Empty")`. The file is 94 bytes:
+
+```
+0000  56 54 58 50 52 4f 47 31 30 30 30 20 00 00 00 00
+0010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0020  45 6d 70 74 79 20 20 20 20 20 20 20 20 20 20 20
+0030  18 10 00 23 3d 47 3c 09 00 3c 01 00 00 00 01 01
+0040  00 03 30 24 32 00 00 05 75 00 21 32 00 00 05 00
+0050  00 00 00 00 00 00 00 00 26 2d 00 24 19 00
+```
+
+| Bytes | Field | Stored | Meaning |
+| --- | --- | --- | --- |
+| 0–11 | Magic | `VTXPROG1000 ` | Constant header, including the trailing space |
+| 12–31 | Pad | 20 zeros | Unassigned pad |
+| 32–47 | Name | `Empty` + spaces | 16-byte name |
+| 48 | Param 0 | `18` (24) | Noise reduction 2.4 |
+| 49 | Param 1 | `10` (16) | Reverb on; both pedals off |
+| 50 | Param 2 | `00` | Deluxe CL Vibrato |
+| 51–54 | Params 3–6 | `23 3d 47 3c` | Gain 3.5, treble 6.1, middle 7.1, bass 6.0 |
+| 55–57 | Params 7–9 | `09 00 3c` | Volume 0.9, Presence 0.0, Resonance 6.0 |
+| 58–62 | Params 10–14 | `01 00 00 00 01` | Bright cap on, low cut off, mid boost off, standard bias, class AB |
+| 63 | Param 15 | `01` | Pedal 1 Chorus |
+| 64–65 | Params 16–17 | `00 03` | Chorus speed 768 millihertz (0.768 Hz) |
+| 66–70 | Params 18–22 | `30 24 32 00 00` | Depth 4.8, manual 3.6, mix 5.0, cuts off |
+| 71 | Param 23 | `05` | Pedal 2 Tape Echo |
+| 72–73 | Params 24–25 | `75 00` | Delay time 117 ms |
+| 74–78 | Params 26–30 | `21 32 00 00 05` | Level 3.3, feedback 5.0, tone 0.0, mod speed 0.0, mod depth 0.5 |
+| 79–86 | Params 31–38 | zeros | Unassigned |
+| 87–92 | Params 39–44 | `00 26 2d 00 24 19` | Room, mix 3.8, time 4.5, pre-delay 0, low damp 3.6, high damp 2.5 |
+| 93 | Param 45 | `00` | Unassigned |
 
 ## Scales
 
@@ -39,7 +103,7 @@ Delay time is an unsigned little-endian millisecond count.
 | 300 ms | 44 | 1 |
 | 1200 ms | 176 | 4 |
 
-Chorus speed uses parameters 16 and 17, range 0.100–10 Hz. Flanger speed uses 24 and 25, range 0.100–5 Hz. Phaser speed uses the same pair, range 0.100–10 Hz. Tremolo speed uses it from 1.650 Hz to 10 Hz. Analog delay and tape echo time use it from 30 ms to 1200 ms.
+Chorus speed uses parameters 16 and 17, range 0.100–10 Hz. Flanger speed uses 24 and 25, range 0.100–5 Hz. Phaser speed uses the same pair, range 0.100–10 Hz. Tremolo speed uses it from 1.650 Hz to 10 Hz. Analog delay and tape echo time use it from 30 ms to 1200 ms. A clamp test drove chorus, each pedal 2 speed, Tape Echo time, and Analog Delay time to both ends and wrote those same values.
 
 ## Amp model (parameter 2)
 
