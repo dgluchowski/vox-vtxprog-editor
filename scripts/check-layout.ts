@@ -156,6 +156,21 @@ async function scan(page: Page): Promise<string[]> {
       }
     }
 
+    const thumbs = Array.from(document.querySelectorAll("[data-slot='slider-thumb']")).filter(visible);
+    const knobText = Array.from(document.querySelectorAll("[data-knob-label], [data-knob-value]")).filter(visible);
+    for (const thumb of thumbs) {
+      const thumbBox = thumb.getBoundingClientRect();
+      for (const text of knobText) {
+        const textBox = text.getBoundingClientRect();
+        const overlapX = Math.min(thumbBox.right, textBox.right) - Math.max(thumbBox.left, textBox.left);
+        const overlapY = Math.min(thumbBox.bottom, textBox.bottom) - Math.max(thumbBox.top, textBox.top);
+        if (overlapX > 0.5 && overlapY > 0.5) {
+          const label = (text.textContent || "").trim().slice(0, 24) || "knob text";
+          findings.push('slider thumb overlaps "' + label + '"');
+        }
+      }
+    }
+
     return findings;
   })()`);
 }
@@ -276,6 +291,94 @@ async function exerciseTypes(page: Page, family: (typeof FAMILIES)[number]["id"]
   for (const effect of ADIO_BS_FX2) await selectType(page, 5, effect.name);
 }
 
+async function readKnobSliders(page: Page) {
+  return page.locator("[data-slot='slider'] input[type='range']").evaluateAll((els) =>
+    els.map((el) => {
+      const range = el as HTMLInputElement;
+      return {
+        label: range.closest("[data-slot='slider']")?.getAttribute("aria-label") ?? "knob",
+        value: Number(range.value),
+        min: Number(range.min),
+        max: Number(range.max),
+      };
+    }),
+  );
+}
+
+async function setKnobSliders(page: Page, position: "min" | "mid" | "max") {
+  const inputs = page.locator("[data-slot='slider'] input[type='range']");
+  const count = await inputs.count();
+  if (count === 0) {
+    throw new Error("No knob sliders to exercise.");
+  }
+  for (let index = 0; index < count; index++) {
+    const input = inputs.nth(index);
+    await input.scrollIntoViewIfNeeded();
+    await input.focus();
+    if (position === "min") {
+      await page.keyboard.press("Home");
+      continue;
+    }
+    if (position === "max") {
+      await page.keyboard.press("End");
+      continue;
+    }
+    await input.evaluate((el) => {
+      const range = el as HTMLInputElement;
+      const mid = String(Math.round((Number(range.min) + Number(range.max)) / 2));
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
+      setter?.call(range, mid);
+      range.dispatchEvent(new Event("input", { bubbles: true }));
+      range.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+
+  const values = await readKnobSliders(page);
+  for (const range of values) {
+    if (range.value < range.min || range.value > range.max) {
+      throw new Error(`${range.label} landed at ${range.value}, outside ${range.min}–${range.max} for ${position}.`);
+    }
+  }
+  return values;
+}
+
+async function checkKnobSliderClearance(
+  page: Page,
+  findings: Finding[],
+  width: number,
+  family: string,
+) {
+  if ((await page.locator("[data-slot='slider']").count()) === 0) {
+    findings.push({ width, family, state: "knob-clearance", detail: "no knob sliders to exercise" });
+    return;
+  }
+  try {
+    const atMin = await setKnobSliders(page, "min");
+    await record(findings, page, width, family, "knob-min");
+    const atMid = await setKnobSliders(page, "mid");
+    await record(findings, page, width, family, "knob-mid");
+    const atMax = await setKnobSliders(page, "max");
+    await record(findings, page, width, family, "knob-max");
+    for (let index = 0; index < atMin.length; index++) {
+      const low = atMin[index];
+      const mid = atMid[index];
+      const high = atMax[index];
+      if (!low || !mid || !high) {
+        throw new Error("knob slider count changed while checking clearance");
+      }
+      if (high.value < low.value) {
+        throw new Error(`${low.label} max ${high.value} is below min ${low.value}`);
+      }
+      if (mid.value < low.value || mid.value > high.value) {
+        throw new Error(`${low.label} mid ${mid.value} is outside ${low.value}–${high.value}`);
+      }
+    }
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`${width}px ${family}: ${detail}`);
+  }
+}
+
 async function dropBank(page: Page, name: string, bytes: Uint8Array) {
   await page.evaluate(
     ({ name: fileName, data }) => {
@@ -337,6 +440,7 @@ async function main() {
         await record(findings, page, width, family.id, "new-bank");
         await loadBank(page, bankPaths.get(family.id)!);
         await record(findings, page, width, family.id, "loaded-bank");
+        await checkKnobSliderClearance(page, findings, width, family.id);
         await exerciseTypes(page, family.id);
         await record(findings, page, width, family.id, "effect-types");
       }

@@ -127,7 +127,7 @@ export function Knob({
     return () => window.clearTimeout(timer);
   }, [shake]);
 
-  const valueClass = `font-mono text-xs text-card-foreground tabular-nums ${shake ? "knob-shake" : ""}`;
+  const valueClass = `knob-value font-mono text-xs text-card-foreground tabular-nums ${shake ? "knob-shake" : ""}`;
 
   return (
     <label
@@ -155,19 +155,19 @@ export function Knob({
         onKeyDown={onKeyDown}
       >
         <svg viewBox="0 0 64 64" className="size-16" aria-hidden="true">
-          <circle cx="32" cy="32" r="26" className="fill-[oklch(0.3_0.03_50)]" />
-          <circle cx="32" cy="32" r="22" className="fill-[oklch(0.22_0.02_45)]" />
+          <circle cx="32" cy="32" r="26" className="knob-outer" />
+          <circle cx="32" cy="32" r="22" className="knob-inner" />
           <line
             x1="32"
             y1="32"
             x2="32"
             y2="14"
-            className="stroke-[oklch(0.78_0.12_70)]"
+            className="knob-pointer"
             strokeWidth="3"
             strokeLinecap="round"
             transform={`rotate(${angle} 32 32)`}
           />
-          <circle cx="32" cy="32" r="3" className="fill-[oklch(0.9_0.03_90)]" />
+          <circle cx="32" cy="32" r="3" className="knob-cap" />
         </svg>
       </div>
       {editing ? (
@@ -177,6 +177,7 @@ export function Knob({
           inputMode="decimal"
           aria-label={`${label} value`}
           title="Click to type a value"
+          data-knob-value=""
           className={`${valueClass} w-[7ch] appearance-none border-0 bg-transparent p-0 text-center leading-none outline-none`}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commitEdit}
@@ -197,6 +198,7 @@ export function Knob({
           type="button"
           title="Click to type a value"
           aria-label={`${label} value ${shown}. Click to type a value`}
+          data-knob-value=""
           className={`${valueClass} cursor-text appearance-none border-0 bg-transparent p-0 leading-none`}
           onClick={(event) => {
             event.preventDefault();
@@ -209,12 +211,13 @@ export function Knob({
       )}
       <span
         title={label}
+        data-knob-label=""
         className="max-w-full text-center text-[11px] leading-tight font-medium tracking-[0.04em] break-words text-muted-foreground uppercase"
       >
         {label}
       </span>
       <Slider
-        className="w-full"
+        className="knob-slider w-full"
         min={min}
         max={max}
         step={1}

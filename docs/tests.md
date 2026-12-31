@@ -9,7 +9,7 @@ npm run lint
 NODE_ENV=production npm run build
 ```
 
-`npm test` runs `npm run check`, which runs `scripts/check-vtx.ts`, `scripts/check-vx50.ts`, `scripts/check-vx2.ts`, `scripts/check-cambridge50.ts`, `scripts/check-adio-gt.ts`, `scripts/check-adio-bs.ts`, `scripts/check-knob-value.ts`, and `scripts/check-limits.ts` with `tsx`. `npm run typecheck` runs `tsc --noEmit`. `npm run build` forces `NODE_ENV=production` before `next build`. `npm start` serves the static export in `out` at <http://127.0.0.1:4179/vox-vtxprog-editor/>. It does not run `next start`, which cannot host an exported site. `npm run check:layout` opens that preview in Playwright and checks layout, focus rings, menus, and drag-and-drop with synthetic banks.
+`npm test` runs `npm run check`, which runs `scripts/check-vtx.ts`, `scripts/check-vx50.ts`, `scripts/check-vx2.ts`, `scripts/check-cambridge50.ts`, `scripts/check-adio-gt.ts`, `scripts/check-adio-bs.ts`, `scripts/check-knob-value.ts`, and `scripts/check-limits.ts` with `tsx`. `npm run typecheck` runs `tsc --noEmit`. `npm run build` forces `NODE_ENV=production` before `next build`. `npm start` serves the static export in `out` at <http://127.0.0.1:4179/vox-vtxprog-editor/>. It does not run `next start`, which cannot host an exported site. `npm run check:layout` opens that preview in Playwright and checks layout, focus rings, menus, drag-and-drop, and that slider thumbs stay clear of knob labels and values, with synthetic banks.
 
 The script shapes a few tone descriptions from a blank program, rejects a file that is too short to be a bank, and builds synthetic programs that lock the bytes the editor writes:
 
