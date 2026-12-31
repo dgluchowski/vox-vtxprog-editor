@@ -625,16 +625,16 @@ export function Bench() {
       }}
     >
       {dragOver ? (
-        <div className="pointer-events-none fixed inset-0 z-40 grid place-items-center bg-[oklch(0.18_0.02_55_/_0.72)] p-6">
-          <p className="rounded-2xl border border-[oklch(0.78_0.12_70)] bg-[oklch(0.24_0.02_55)] px-6 py-5 text-center font-heading text-2xl text-[oklch(0.95_0.02_90)] shadow-lg">
+        <div className="drop-overlay pointer-events-none fixed inset-0 z-40 grid place-items-center p-6">
+          <p className="drop-card rounded-2xl px-6 py-5 text-center font-heading text-2xl shadow-lg">
             Drop a Tone Room bank to open it
           </p>
         </div>
       ) : null}
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="bench-page mx-auto flex w-full max-w-6xl flex-col px-4 sm:px-6">
+        <header className="bench-header flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] tracking-[0.22em] text-[oklch(0.78_0.04_80)] uppercase">
+            <p className="shell-kicker text-[11px] tracking-[0.22em] uppercase">
               {family === "adio-bs"
                 ? "VOX Tone Room · Adio BS / Adio Air BS"
                 : family === "adio-gt"
@@ -647,21 +647,21 @@ export function Bench() {
                         ? "VOX Tone Room · VX50 GTV"
                         : "VOX Tone Room · VT20X / VT40X / VT100X"}
             </p>
-            <h1 className="font-heading text-4xl text-[oklch(0.95_0.02_90)] sm:text-5xl">
+            <h1 className="shell-title font-heading text-4xl sm:text-5xl">
               Vtx Bench
             </h1>
-            <p className="mt-1 max-w-xl text-sm text-[oklch(0.82_0.02_85)]">
+            <p className="shell-copy mt-1 max-w-xl text-sm">
               Edit Tone Room banks in the browser and save a file Tone Room can open.
             </p>
             <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
               <a
-                className="text-[oklch(0.86_0.06_75)] underline-offset-4 hover:underline"
+                className="shell-link underline-offset-4 hover:underline"
                 href="https://github.com/dgluchowski/vox-vtxprog-editor"
               >
                 GitHub
               </a>
               <a
-                className="text-[oklch(0.86_0.06_75)] underline-offset-4 hover:underline"
+                className="shell-link underline-offset-4 hover:underline"
                 href="https://github.com/dgluchowski/vox-vtxprog-editor/blob/main/docs/README.md"
               >
                 Format docs
@@ -696,9 +696,9 @@ export function Bench() {
           </div>
         </header>
 
-        <section className="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm text-[oklch(0.9_0.02_90)]">
-          <h2 className="font-heading text-xl text-[oklch(0.95_0.02_90)]">Open a Tone Room bank</h2>
-          <p className="mt-2 max-w-3xl leading-relaxed text-[oklch(0.82_0.02_85)]">
+        <section className="shell-panel rounded-2xl text-sm">
+          <h2 className="shell-title font-heading text-xl">Open a Tone Room bank</h2>
+          <p className="shell-copy mt-2 max-w-3xl leading-relaxed">
             A Tone Room bank is the file VOX Tone Room saves for an amp’s user programs. Open a bank
             you exported, drop one onto this page, or start a new empty bank for VT20X/VT40X/VT100X,
             VX50 GTV, VX II, Cambridge50, Adio GT / Adio Air GT, or Adio BS / Adio Air BS.
@@ -714,7 +714,7 @@ export function Bench() {
         </section>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <p className="shrink-0 text-[11px] tracking-[0.16em] text-[oklch(0.78_0.04_80)] uppercase">
+          <p className="shell-kicker shrink-0 text-[11px] tracking-[0.16em] uppercase">
             Amp family
           </p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Start a new bank for an amp family">
@@ -734,13 +734,13 @@ export function Bench() {
         </div>
 
         {error ? (
-          <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/15 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
+          <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/15 px-3 py-2 text-sm text-[var(--notice-fg)]">
             {error}
           </p>
         ) : null}
 
         {validateBank(family, bank).length > 0 ? (
-          <div className="rounded-lg border border-[oklch(0.72_0.12_75)] bg-black/25 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
+          <div className="notice rounded-lg px-3 py-2 text-sm">
             <p>{formatIssue(validateBank(family, bank)[0]!)}</p>
             <Button className="mt-2" size="sm" onClick={fixLimits}>
               Fix to nearest valid value
@@ -749,13 +749,13 @@ export function Bench() {
         ) : null}
 
         {status ? (
-          <p role="status" className="rounded-lg border border-[oklch(0.72_0.12_75)] bg-black/25 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
+          <p role="status" className="notice rounded-lg px-3 py-2 text-sm">
             {status}
           </p>
         ) : null}
 
         {bank.programs.length !== 8 ? (
-          <p className="rounded-lg border border-[oklch(0.72_0.12_75)] bg-black/25 px-3 py-2 text-sm text-[oklch(0.95_0.02_90)]">
+          <p className="notice rounded-lg px-3 py-2 text-sm">
             This bank has {bank.programs.length} {bank.programs.length === 1 ? "program" : "programs"}. The
             amp’s user bank is 8 programs, {compactFamily(family) ? "A1 through B4" : "A-1 through B-4"}.
           </p>
@@ -763,7 +763,7 @@ export function Bench() {
 
           <div className={compactFamily(family) ? "grid gap-6" : "grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]"}>
             {family === "vtx" ? (
-            <aside className="order-2 flex flex-col gap-4 rounded-2xl bg-card p-4 text-card-foreground shadow-lg lg:order-1">
+            <aside className="bench-card order-2 flex flex-col gap-4 rounded-2xl bg-card p-4 text-card-foreground lg:order-1">
               <div className="space-y-2">
                 <Label htmlFor="prompt">Tone</Label>
                 <Textarea
@@ -820,10 +820,8 @@ export function Bench() {
                     aria-pressed={index === activeIndex}
                     className={`${
                       bank.programs.length === 8 ? "min-w-0" : "min-w-36 shrink-0"
-                    } rounded-xl border px-3 py-2 text-left focus-visible:ring-2 focus-visible:ring-[oklch(0.78_0.12_70)] ${
-                      index === activeIndex
-                        ? "border-[oklch(0.62_0.14_35)] bg-card text-card-foreground"
-                        : "border-white/10 bg-black/20 text-[oklch(0.9_0.02_90)]"
+                    } rounded-xl border px-3 py-2 text-left focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+                      index === activeIndex ? "slot-active" : "slot-idle"
                     }`}
                   >
                     <span className="block text-[10px] tracking-[0.14em] uppercase opacity-70">
@@ -831,7 +829,7 @@ export function Bench() {
                     </span>
                     <span className="block text-sm break-words">{item.name || "Empty"}</span>
                     {validateProgram(family, item, index).length > 0 ? (
-                      <span className="mt-1 inline-block rounded-full bg-[oklch(0.72_0.12_75)] px-1.5 py-0.5 text-[10px] text-[oklch(0.2_0.02_55)]">
+                      <span className="range-badge mt-1 inline-block rounded-full px-1.5 py-0.5 text-[10px]">
                         Out of range
                       </span>
                     ) : null}
@@ -839,7 +837,7 @@ export function Bench() {
                 ))}
               </div>
 
-              <div className="rounded-2xl bg-card p-4 text-card-foreground shadow-lg sm:p-5">
+              <div className="bench-card rounded-2xl bg-card p-4 text-card-foreground sm:p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <Label htmlFor="program-name">Program name</Label>
@@ -1127,7 +1125,7 @@ export function Bench() {
             </section>
           </div>
 
-        <footer className="text-xs leading-relaxed text-[oklch(0.78_0.02_80)]">
+        <footer className="footer-copy text-xs leading-relaxed">
           Vtx Bench is not affiliated with VOX or Korg. Bank files stay in this browser. Open your
           own Tone Room bank, or start from the eight empty slots.
         </footer>

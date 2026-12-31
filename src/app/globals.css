@@ -49,30 +49,30 @@
 }
 
 :root {
-  --background: oklch(0.24 0.02 55);
-  --foreground: oklch(0.94 0.02 90);
-  --card: oklch(0.94 0.025 92);
-  --card-foreground: oklch(0.28 0.03 50);
-  --popover: oklch(0.96 0.02 92);
-  --popover-foreground: oklch(0.28 0.03 50);
-  --primary: oklch(0.47 0.14 28);
-  --primary-foreground: oklch(0.97 0.01 90);
-  --secondary: oklch(0.88 0.025 85);
-  --secondary-foreground: oklch(0.3 0.03 50);
-  --muted: oklch(0.88 0.02 88);
-  --muted-foreground: oklch(0.42 0.03 50);
-  --accent: oklch(0.9 0.03 85);
-  --accent-foreground: oklch(0.28 0.03 50);
+  --background: oklch(0.22 0.018 52);
+  --foreground: oklch(0.95 0.018 90);
+  --card: oklch(0.955 0.02 92);
+  --card-foreground: oklch(0.26 0.028 48);
+  --popover: oklch(0.97 0.016 92);
+  --popover-foreground: oklch(0.26 0.028 48);
+  --primary: oklch(0.45 0.145 28);
+  --primary-foreground: oklch(0.98 0.01 90);
+  --secondary: oklch(0.9 0.022 86);
+  --secondary-foreground: oklch(0.28 0.028 48);
+  --muted: oklch(0.9 0.018 88);
+  --muted-foreground: oklch(0.4 0.028 48);
+  --accent: oklch(0.92 0.024 86);
+  --accent-foreground: oklch(0.26 0.028 48);
   --destructive: oklch(0.52 0.18 25);
-  --border: oklch(0.78 0.03 75);
-  --input: oklch(0.8 0.025 80);
-  --ring: oklch(0.52 0.12 30);
+  --border: oklch(0.8 0.026 78);
+  --input: oklch(0.82 0.022 82);
+  --ring: oklch(0.5 0.12 30);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.5rem;
+  --radius: 0.7rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -81,6 +81,35 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --shell-kicker: oklch(0.8 0.035 82);
+  --shell-title: oklch(0.97 0.016 90);
+  --shell-copy: oklch(0.84 0.018 86);
+  --shell-link: oklch(0.88 0.05 78);
+  --shell-panel-bg: rgb(8 6 4 / 0.28);
+  --shell-panel-border: rgb(232 196 122 / 0.45);
+  --shell-panel-fg: oklch(0.9 0.02 90);
+  --slot-idle-bg: rgb(8 6 4 / 0.28);
+  --slot-idle-border: rgb(255 255 255 / 0.12);
+  --slot-idle-fg: oklch(0.9 0.02 90);
+  --slot-active-border: oklch(0.58 0.14 34);
+  --drop-overlay: oklch(0.16 0.018 52 / 0.76);
+  --drop-card-bg: oklch(0.22 0.018 52);
+  --drop-card-border: oklch(0.78 0.12 70);
+  --drop-card-fg: oklch(0.95 0.02 90);
+  --notice-border: oklch(0.72 0.12 75);
+  --notice-bg: rgb(0 0 0 / 0.25);
+  --notice-fg: oklch(0.95 0.02 90);
+  --badge-bg: oklch(0.72 0.12 75);
+  --badge-fg: oklch(0.2 0.02 55);
+  --footer-fg: oklch(0.78 0.02 80);
+  --focus-ring: oklch(0.8 0.11 72);
+  --knob-outer: oklch(0.32 0.028 48);
+  --knob-inner: oklch(0.2 0.02 44);
+  --knob-pointer: oklch(0.8 0.11 72);
+  --knob-cap: oklch(0.9 0.03 90);
+  --card-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 12px 28px rgb(0 0 0 / 0.28);
+  --page-gap: 1.25rem;
+  --page-pad-y: 1.35rem;
 }
 
 .dark {
@@ -130,13 +159,15 @@
 }
 
 .grille {
-  background-color: oklch(0.24 0.02 55);
-  background-image: radial-gradient(oklch(0.32 0.015 55) 0.7px, transparent 0.8px);
-  background-size: 9px 9px;
+  background-color: oklch(0.22 0.018 52);
+  background-image:
+    radial-gradient(oklch(0.3 0.014 52) 0.65px, transparent 0.75px),
+    linear-gradient(180deg, oklch(0.25 0.02 52) 0%, oklch(0.2 0.016 50) 100%);
+  background-size: 8px 8px, 100% 100%;
 }
 
 :focus-visible {
-  outline: 2px solid oklch(0.78 0.12 70);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -155,4 +186,113 @@
 
 .knob-shake {
   animation: knob-shake 0.28s ease-in-out;
+}
+
+.shell-kicker {
+  color: var(--shell-kicker);
+}
+
+.shell-title {
+  color: var(--shell-title);
+  letter-spacing: -0.035em;
+  font-size: 3.15rem;
+  line-height: 1.05;
+}
+
+.shell-copy {
+  color: var(--shell-copy);
+}
+
+.shell-link {
+  color: var(--shell-link);
+}
+
+.shell-panel {
+  border: 1px dashed var(--shell-panel-border);
+  background: var(--shell-panel-bg);
+  color: var(--shell-panel-fg);
+  padding: 1.15rem 1.2rem;
+}
+
+.slot-idle {
+  border-color: var(--slot-idle-border);
+  background: var(--slot-idle-bg);
+  color: var(--slot-idle-fg);
+  border-radius: 0.9rem;
+}
+
+.slot-active {
+  border-color: var(--slot-active-border);
+  background: var(--card);
+  color: var(--card-foreground);
+  border-radius: 0.9rem;
+}
+
+.notice {
+  border: 1px solid var(--notice-border);
+  background: var(--notice-bg);
+  color: var(--notice-fg);
+}
+
+.footer-copy {
+  color: var(--footer-fg);
+}
+
+.drop-overlay {
+  background: var(--drop-overlay);
+}
+
+.drop-card {
+  border: 1px solid var(--drop-card-border);
+  background: var(--drop-card-bg);
+  color: var(--drop-card-fg);
+}
+
+.range-badge {
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+}
+
+.bench-card {
+  border: 1px solid rgb(232 214 176 / 0.28);
+  box-shadow: var(--card-shadow);
+}
+
+.bench-header {
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.knob-outer {
+  fill: var(--knob-outer);
+}
+
+.knob-inner {
+  fill: var(--knob-inner);
+}
+
+.knob-pointer {
+  stroke: var(--knob-pointer);
+}
+
+.knob-cap {
+  fill: var(--knob-cap);
+}
+
+.knob-slider {
+  margin-top: 0.55rem;
+  min-height: 1.35rem;
+  padding-block: 0.2rem;
+}
+
+.bench-page {
+  gap: var(--page-gap);
+  padding-top: var(--page-pad-y);
+  padding-bottom: var(--page-pad-y);
+}
+
+@media (max-width: 639px) {
+  .shell-title {
+    font-size: 2.35rem;
+  }
 }
